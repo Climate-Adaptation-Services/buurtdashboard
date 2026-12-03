@@ -2,6 +2,7 @@
   import { indicatorsSelection, URLParams, monitoringOverTijdActive, gebiedsselectieActive } from "$lib/stores"
   import { addURLParameter, removeURLParameter } from "$lib/services/urlManager"
   import { t } from "$lib/i18n/translate.js"
+  import { onDestroy } from "svelte"
 
   export let allIndicators
 
@@ -14,8 +15,11 @@
 
   // Plaatsing van het keuzemenu. Standaard onder het invoerveld; is daar te weinig
   // ruimte - wat op lagere laptopschermen gebeurt omdat het filter laag in het
-  // controlepaneel staat - dan ernaast. Niet op mobiel: daar is geen breedte over.
+  // controlepaneel staat - dan ernaast. Niet op mobiel: daar is geen breedte over,
+  // maar scrollt de pagina wel, want de zijbalk staat daar niet vast.
   const MENU_MAX_HEIGHT = 300
+  // Ondergrens voor de hoogte onder het veld. Geldt alleen nog op smalle schermen,
+  // waar naast het veld geen optie is maar de pagina wel scrollt.
   const MENU_MIN_HEIGHT = 200
   const SIDE_PLACEMENT_MIN_WIDTH = 800
   const VIEWPORT_MARGIN = 12
@@ -31,13 +35,22 @@
     const spaceBelow = window.innerHeight - rect.bottom - VIEWPORT_MARGIN
     const wideEnough = window.innerWidth >= SIDE_PLACEMENT_MIN_WIDTH
 
-    placeMenuBeside = wideEnough && spaceBelow < MENU_MIN_HEIGHT
+    // Naast het veld is er altijd de volle hoogte beschikbaar, want het menu mag
+    // dan omhoog schuiven. Eronder niet: daar eet elke aangevinkte indicator
+    // ruimte op, want de tags lopen om en maken het invoerveld hoger.
+    // Vandaar deze vergelijking: kies de plaatsing waar het meeste van de lijst
+    // in past, en ga dus pas opzij als het menu er onder het veld echt niet meer
+    // helemaal bij kan. Bij zes indicatoren is het invoerveld al twee keer zo
+    // hoog als leeg, en dat scheelt rechtstreeks in wat je van de lijst ziet.
+    const heightBeside = Math.min(MENU_MAX_HEIGHT, window.innerHeight - 2 * VIEWPORT_MARGIN)
+
+    placeMenuBeside = wideEnough && spaceBelow < heightBeside
 
     if (placeMenuBeside) {
       // Uitlijnen op het invoerveld, maar omhoog schuiven als het menu anders
       // onder de onderkant van het scherm zou uitkomen
       const available = window.innerHeight - rect.top - VIEWPORT_MARGIN
-      menuMaxHeight = Math.min(MENU_MAX_HEIGHT, window.innerHeight - 2 * VIEWPORT_MARGIN)
+      menuMaxHeight = heightBeside
       menuTopOffset = Math.min(0, available - menuMaxHeight)
     } else {
       menuMaxHeight = Math.min(MENU_MAX_HEIGHT, Math.max(MENU_MIN_HEIGHT, spaceBelow))
@@ -45,10 +58,51 @@
     }
   }
 
+  // Alleen meten bij het openen is niet genoeg. Twee dingen verplaatsen het menu
+  // terwijl het openstaat:
+  //   1. Elke aangevinkte indicator voegt een tag toe; die lopen om en maken het
+  //      invoerveld hoger. selectIndicator() sluit het menu niet, dus dat gebeurt
+  //      met het menu open.
+  //   2. Het invoerveld zakt als er iets boven verschijnt - de Buurt-kiezer komt
+  //      er pas bij zodra een gemeente geladen is. Dan verandert de positie wel
+  //      maar de grootte niet, dus een ResizeObserver ziet dat niet.
+  // Blijft de gemeten hoogte staan, dan valt de onderste regel van het menu buiten
+  // beeld, en de zijbalk heeft geen eigen scroll om daarheen te scrollen.
+  // Daarom volgen we zowel de boven- als de onderkant van het invoerveld zolang
+  // het menu open is. De lus loopt alleen in die periode en doet een enkele
+  // getBoundingClientRect per frame.
+  let positionWatcher = null
+  let lastRect = null
+
+  function watchPosition() {
+    if (!isOpen || !inputContainerRef) {
+      positionWatcher = null
+      lastRect = null
+      return
+    }
+    const { top, bottom } = inputContainerRef.getBoundingClientRect()
+    if (!lastRect || lastRect.top !== top || lastRect.bottom !== bottom) {
+      lastRect = { top, bottom }
+      updateMenuPlacement()
+    }
+    positionWatcher = requestAnimationFrame(watchPosition)
+  }
+
   $: if (isOpen) {
     // tick niet nodig: we meten het invoerveld, dat staat er al
     updateMenuPlacement()
+    if (positionWatcher === null && typeof requestAnimationFrame !== "undefined") {
+      positionWatcher = requestAnimationFrame(watchPosition)
+    }
+  } else if (positionWatcher !== null) {
+    cancelAnimationFrame(positionWatcher)
+    positionWatcher = null
+    lastRect = null
   }
+
+  onDestroy(() => {
+    if (positionWatcher !== null) cancelAnimationFrame(positionWatcher)
+  })
 
   // Tooltip state
   let hoveredTooltip = null
@@ -225,7 +279,7 @@
   }
 </script>
 
-<svelte:window on:click={handleClickOutside} />
+<svelte:window on:click={handleClickOutside} on:resize={updateMenuPlacement} />
 
 {#if allIndicators && allIndicators.length > 0}
 <div class="custom-multiselect" bind:this={dropdownRef}>

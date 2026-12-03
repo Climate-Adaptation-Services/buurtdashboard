@@ -259,6 +259,15 @@
     align-items: center;
     justify-content: center;
     min-width: min(360px, 100%);
+    /* Eigen stapelcontext, zodat de z-indexen binnen de indicatorkaarten
+       (BEBSwitch en LoadingIcon staan op 1000) alleen binnen deze kolom gelden en
+       niet met de zijbalk concurreren. De z-index op .sidebar hierboven is
+       daarvoor niet genoeg: die kolom is zelf geen stapelcontext, dus schoven die
+       kinderen bij het scrollen alsnog over het keuzemenu heen. 1 volstaat, de
+       zijbalk staat op 10. <Tooltip /> en de modal staan buiten deze kolom en
+       blijven dus overal bovenop. */
+    position: relative;
+    z-index: 1;
   }
 
 
