@@ -252,7 +252,12 @@
     height: 100dvh;
   }
 
-  .indicators {
+  /* Let op: `.indicators` is ook een interne klassenaam van svelte-select (het
+     bakje met de chevron en het kruisje in de gemeente- en buurtkiezer). Een kale
+     .indicators-regel raakt dat element mee en laat de value-container naar 0px
+     krimpen, waardoor de gemeentekiezer leeg lijkt. Vandaar de kindselector: de
+     indicatorkolom is het enige directe kind van .container met deze klasse. */
+  .container > .indicators {
     flex: 1;
     display: flex;
     flex-wrap: wrap;
