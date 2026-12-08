@@ -43,6 +43,15 @@ function isValidValue(value) {
   return !NO_DATA_VALUES.includes(numValue);
 }
 
+// Lees buurtwaarden altijd via readValue: buurten met te weinig panden zijn dan
+// "geen data", precies zoals getRawValue dat in de app doet. Bewust hardcoded,
+// niet in het portal - zie src/lib/utils/minimumCountRules.js.
+function readValue(feature, column) {
+  return isBelowMinimumCount(column, feature.properties) ? null : feature.properties[column];
+}
+
+import { MINIMUM_COUNT_RULES, isBelowMinimumCount } from '../src/lib/utils/minimumCountRules.js';
+
 // Import from datasets.js (single source of truth)
 import {
   DATASET_VERSION,
@@ -326,7 +335,7 @@ function calculateNederlandAggregate(indicator, jsonData, year = null, bebOption
     // For numerical indicators - use median
     const values = features
       .map(feature => {
-        const value = feature.properties[attributeName];
+        const value = readValue(feature, attributeName);
         return isValidValue(value) ? +value : null;
       })
       .filter(v => v !== null);
@@ -356,7 +365,7 @@ function calculateNederlandAggregate(indicator, jsonData, year = null, bebOption
 
       const values = features
         .map(feature => {
-          const value = feature.properties[classAttribute];
+          const value = readValue(feature, classAttribute);
           return isValidValue(value) ? +value : null;
         })
         .filter(v => v !== null);
@@ -395,7 +404,7 @@ function calculateNederlandAggregate(indicator, jsonData, year = null, bebOption
 
     let totalAmount = 0;
     features.forEach(feature => {
-      const value = feature.properties[attributeName];
+      const value = readValue(feature, attributeName);
       if (value === undefined || value === null || value === '') return;
       const numValue = +value;
       if (NO_DATA_VALUES.includes(numValue) || isNaN(numValue)) return;
@@ -493,6 +502,20 @@ async function main() {
 
     const jsonData = prepareJSONData(geoJson, csvData);
 
+    // Minimumregels: laat zien hoeveel buurten geen data worden, en waarschuw als
+    // een regel een kolom noemt die niet (meer) in de CSV staat - dan raakt hij
+    // stilletjes niets. Zie src/lib/utils/minimumCountRules.js.
+    const csvColumns = new Set(csvData.columns);
+    for (const [column, rule] of Object.entries(MINIMUM_COUNT_RULES)) {
+      const missing = [column, rule.countColumn].filter(c => !csvColumns.has(c));
+      if (missing.length) {
+        console.warn(`⚠️  Minimumregel voor ${column}: kolom ${missing.join(', ')} ontbreekt in de CSV - regel werkt niet`);
+        continue;
+      }
+      const below = jsonData.features.filter(f => isBelowMinimumCount(column, f.properties)).length;
+      console.log(`   Minimumregel ${column}: ${below} buurten met ${rule.countColumn} < ${rule.minimum} (of leeg) -> geen data`);
+    }
+
     // 5. Setup indicators
     console.log('🔧 Setting up indicators...');
     const indicators = setupIndicators(indicatorsConfig);
@@ -562,8 +585,8 @@ async function main() {
                       bebOption,
                       bebVariant
                     });
-                    const baseValue = feature.properties[baseAttr];
-                    const compareValue = feature.properties[compareAttr];
+                    const baseValue = readValue(feature, baseAttr);
+                    const compareValue = readValue(feature, compareAttr);
 
                     if (isValidValue(baseValue) && isValidValue(compareValue)) {
                       return +compareValue - +baseValue;
@@ -663,8 +686,8 @@ async function main() {
                 .map(feature => {
                   const baseAttr = buildAttributeName(indicator.attribute, { ahnVersion: baseAHN });
                   const compareAttr = buildAttributeName(indicator.attribute, { ahnVersion: compareAHN });
-                  const baseValue = feature.properties[baseAttr];
-                  const compareValue = feature.properties[compareAttr];
+                  const baseValue = readValue(feature, baseAttr);
+                  const compareValue = readValue(feature, compareAttr);
 
                   if (isValidValue(baseValue) && isValidValue(compareValue)) {
                     return +compareValue - +baseValue;

@@ -108,6 +108,23 @@ Resultaat: van ~264 MB naar ~31 MB, download van 17,6 naar 2,9 MB.
 landelijke cijfers werkt niet meer - buiten de gekozen gemeente hebben features geen
 indicatorwaarden. Gebruik `nederlandAggregates`.
 
+### ⚠️ Minimumaantal panden - hardcoded, NIET in het Config Portal
+
+Sinds 8 december 2026 (dataset 20261207) toont **"Waterdiepte bij extreme regen >20cm"**
+(`perc_meerdan20cm_excl_onbekend`) **geen data** voor buurten met **minder dan 10 panden**
+in `Aantal_panden_min_Onbekend`, en ook als die telling leeg is. Een percentage van een
+handvol panden is geen betrouwbaar buurtcijfer. Het gaat om 526 buurten.
+
+- **Regel staat in `src/lib/utils/minimumCountRules.js`.** Pas hem daar aan, niet in het
+  portal: wie alleen het portal bekijkt, ziet deze regel niet.
+- **Geldt ook voor de statistieken.** In de app via `getRawValue` (kaart, tooltip,
+  beeswarm, gemeentecijfer, kleurschaal), voor het Nederland-cijfer via `readValue` in
+  `precalculate-nederland.js`.
+- **Na een wijziging**: `VITE_CONFIG_MODE=dev npm run precalculate-nederland`. Het script
+  meldt hoeveel buurten geraakt worden en waarschuwt als een kolom uit de regel niet in
+  de CSV staat (bv. na hernoemen).
+- Effect bij invoering: 435 buurten verloren hun waarde; Nederland-mediaan 2,55 -> 2,6%.
+
 ### Internationalization
 - Dutch config is single source of truth
 - English translations applied client-side from `src/lib/i18n/indicator-translations.json`
@@ -129,6 +146,7 @@ indicatorwaarden. Gebruik `nederlandAggregates`.
 - `src/lib/services/loadMunicipalityData.js` - Haalt buurtdata per gemeente op
 - `src/lib/utils/createIndicatorColorScale.js` - Gedeelde kleurschaal (tegel + modal)
 - `src/lib/utils/interactionScope.js` - Beperkt DOM-lookups tot de kaartmodal
+- `src/lib/utils/minimumCountRules.js` - Minimumaantal panden per kolom (hardcoded, niet in het portal)
 - `src/lib/components/MapModal.svelte` - Uitvergrote kaart naast de grafiek
 - `src/lib/i18n/indicator-translations.json` - English translations
 - `scripts/precalculate-nederland.js` - Nederland aggregates + ahnOptions
@@ -163,6 +181,8 @@ Configured for **Vercel** deployment with `@sveltejs/adapter-vercel`.
   Een komma-CSV laadt zonder foutmelding en toont stilletjes verkeerde waarden.
 - Is er een nieuwe CSV? Draai ook `scripts/split-csv-per-gemeente.js` - zonder die
   splitsing vindt de app geen waarden
+- Waterdiepte >20cm leeg in een buurt met weinig panden? Dat is bewust: zie
+  "Minimumaantal panden" hierboven
 - Check browser console for errors
 - AHN column naming: old-style uses no underscore (`PET29tm34pAHN4`), new-style uses underscore (`BKBgraad_Tot_percLand_AHN3`)
 - Percentage values: 0-1 decimals worden alleen bij `PET*`-kolommen x100 gedaan

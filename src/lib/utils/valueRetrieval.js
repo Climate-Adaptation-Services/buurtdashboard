@@ -8,6 +8,7 @@ import { getIndicatorAttribute } from './getIndicatorAttribute.js'
 import { getMostCommonClass } from './getMostCommonClass.js'
 import { getClassByIndicatorValue } from './getClassByIndicatorValue.js'
 import { getPropertyWithAHNFallback } from './resolveAHNColumnName.js'
+import { isBelowMinimumCount } from './minimumCountRules.js'
 
 // No-data code meanings - single source of truth
 // -9991: No slow traffic route in this neighbourhood
@@ -110,6 +111,11 @@ function getRawValue(feature, indicator, { year, attributeOverride, forceM2 = fa
   const attribute = attributeOverride ||
     (year ? getIndicatorAttribute(indicator, baseAttribute, year) :
       getIndicatorAttribute(indicator, baseAttribute))
+
+  // Te weinig panden voor een betrouwbaar cijfer -> geen data. Hier en niet later,
+  // zodat elke statistiek die via getRawValue leest dezelfde regel volgt.
+  // Hardcoded, niet in het portal - zie minimumCountRules.js.
+  if (isBelowMinimumCount(attribute, feature.properties)) return null
 
   // Use centralized AHN column name resolution (handles Dordrecht naming differences)
   return getPropertyWithAHNFallback(attribute, feature.properties)
