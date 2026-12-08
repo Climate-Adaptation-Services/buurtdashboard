@@ -45,9 +45,12 @@ Tests located in `/tests/`
 ## Data Management
 
 ### Current Dataset
-- **Version**: `20260922` (September 2026)
-- **CSV**: `Buurt2024BuurtdashboardDataset20260922.csv.gz`
-- **Per gemeente**: `csvdata/per-gemeente-20260922/<gemeentecode>.csv.gz` (342 bestanden)
+- **Version**: `20261207` (December 2026)
+  - Ten opzichte van 20260922 alleen `ses_woa`, `broze_gezondheid`, `sterk_eenzaam`
+    en `percentage_huurwoningen` gewijzigd: lege buurten gevuld (o.a. heel Amsterdam)
+    en verschoven buurtwaarden in o.a. Gemert-Bakel, Druten en Leiderdorp hersteld
+- **CSV**: `Buurt2024BuurtdashboardDataset20261207.csv.gz`
+- **Per gemeente**: `csvdata/per-gemeente-20261207/<gemeentecode>.csv.gz` (342 bestanden)
   - Dit is wat de app daadwerkelijk laadt; de landelijke CSV is alleen nog bron
   - Zie "Data laadt per gemeente" hieronder
 - **Config Portal**: Single source of truth for data URLs and indicator configs

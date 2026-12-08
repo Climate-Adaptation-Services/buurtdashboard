@@ -1,6 +1,6 @@
 {
-  "version": "20260922",
-  "generatedAt": "2026-10-06T12:10:41.320Z",
+  "version": "20261207",
+  "generatedAt": "2026-12-08T10:32:35.647Z",
   "aggregates": {
     "Gevoelstemperatuur": {
       "AHN2": {
@@ -352,8 +352,6 @@
       "30+cm": 3.5977483443708524,
       "onbekend": 4.060155905077259
     },
-    "Waterdiepte bij extreme regen >10cm": 7.73,
-    "Waterdiepte bij extreme regen >15cm": 4.1,
     "Waterdiepte bij extreme regen >20cm": 2.55,
     "Bouwblokken met weinig schaduw": 29.82005141,
     "Schaduw op gebouwen": {
@@ -364,10 +362,10 @@
       "70 - 100%": 11.041269286669639
     },
     "Ervaren koelte binnen": 64.9,
-    "Sociaal economische status": 0.157,
-    "Broze gezondheid": 25,
-    "Sterke eenzaamheid": 10.9,
-    "Huurwoningen": 25
+    "Sociaal economische status": 0.151,
+    "Broze gezondheid": 25.2,
+    "Sterke eenzaamheid": 11.1,
+    "Huurwoningen": 26
   },
   "ahnOptions": {
     "Gevoelstemperatuur": {
