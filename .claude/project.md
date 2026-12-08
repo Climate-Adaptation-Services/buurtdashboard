@@ -400,7 +400,7 @@ function yearClick(change) {
 // src/lib/datasets.js
 export const DATASET_VERSION = '20260204'
 export const BUURT_GEOJSON_URL = "https://..."
-export const CONFIG_PORTAL_URL = "https://buurtdashboard-config-portal.vercel.app"
+export const CONFIG_PORTAL_URL = "https://buurtdashboard-config.cas-platform.nl"
 // Note: CSV URLs are fetched from Config Portal, not hardcoded
 ```
 
@@ -422,8 +422,8 @@ export const CONFIG_PORTAL_URL = "https://buurtdashboard-config-portal.vercel.ap
    - Smaller memory footprint during initialization
 
 **Workflow When Updating Data**:
-1. Upload new CSV to S3
-2. Update URLs in **Config Portal** (https://buurtdashboard-config-portal.vercel.app)
+1. Upload new CSV to the bucket (Hetzner)
+2. Update URLs in **Config Portal** (https://buurtdashboard-config.cas-platform.nl)
 3. Update `DATASET_VERSION` in `src/lib/datasets.js`
 4. Run `VITE_CONFIG_MODE=dev npm run precalculate-nederland`
 5. Test with `VITE_CONFIG_MODE=dev npm run dev`
@@ -699,7 +699,8 @@ npx playwright test <test-file>        # Run specific test
 
 - **Neighborhood Data**: Compressed CSV (gzip or zip)
   - Location: `neighbourhoodCSVdataLocation` in config
-  - Format: Semicolon-separated (`;`), Dutch decimal comma (`,`)
+  - Format: Semicolon-separated (`;`), decimaalteken een **punt** (`.`). Komma's
+    worden niet genormaliseerd en geven stilletjes verkeerde waarden
   - Size: ~2-5MB compressed
   - Contains: All indicator values for all neighborhoods and years
 
@@ -708,7 +709,7 @@ npx playwright test <test-file>        # Run specific test
   - Neighborhoods: `buurten_gegeneraliseerd.geojson` (~3-4MB)
   - Converted to TopoJSON for efficiency
 
-**S3 Bucket**: `buurtdashboard-data.s3.eu-north-1.amazonaws.com/buurtdashboard-KEA/`
+**Bucket** (Hetzner object storage, S3-compatibel): `buurtdashboard-data.fsn1.your-objectstorage.com/buurtdashboard-KEA/` - zie `S3_BASE_URL` in `src/lib/datasets.js`
 
 ### Data Model
 
@@ -746,7 +747,7 @@ BU00010000;GM0001;'s-Gravenhage;Centrum;2020;12.5;8.3;...
 
 **Special Values**:
 - `.` (period): Missing/no data
-- Dutch decimal comma: `12,5` not `12.5`
+- Decimaalteken is een punt: `12.5`, niet `12,5`
 
 #### GeoJSON Structure
 ```json
@@ -1168,7 +1169,7 @@ export const defaultConfig = {
 ### Data Not Showing
 **Check**:
 1. CSV column names match indicators config `attribute` field
-2. Data format (semicolon-separated, Dutch decimal comma)
+2. Data format (semicolon-separated, decimaalteken een punt)
 3. Browser console for parsing errors
 4. Network tab for failed fetches
 

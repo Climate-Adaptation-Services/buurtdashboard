@@ -16,11 +16,10 @@ import { writeFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { dsvFormat } from 'd3-dsv';
-// Note: We can't import from datasets.js because it uses import.meta.env (Vite-only)
-// Instead, we define the URLs directly here
+// Portal-URL uit datasets.js, zodat die op één plek staat (net als in
+// split-csv-per-gemeente.js). Een eigen kopie hier wees nog naar *.vercel.app.
+import { CONFIG_PORTAL_URL } from '../src/lib/datasets.js';
 
-// Config Portal base URL (always uses Vercel production)
-const CONFIG_PORTAL_URL = "https://buurtdashboard-config-portal.vercel.app";
 const CONFIG_MODE = process.env.PUBLIC_CONFIG_MODE || 'published';
 
 const DEFAULT_INDICATORS_CONFIG_URL = `${CONFIG_PORTAL_URL}/api/config/default-nl/csv?mode=${CONFIG_MODE}`;

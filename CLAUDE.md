@@ -51,13 +51,15 @@ Tests located in `/tests/`
   - Dit is wat de app daadwerkelijk laadt; de landelijke CSV is alleen nog bron
   - Zie "Data laadt per gemeente" hieronder
 - **Config Portal**: Single source of truth for data URLs and indicator configs
-  - **Live**: https://buurtdashboard-config-portal.vercel.app
+  - **Live**: https://buurtdashboard-config.cas-platform.nl (= `CONFIG_PORTAL_URL` in `datasets.js`)
+  - Het oude `buurtdashboard-config-portal.vercel.app` werkt nog, maar gebruik het niet
+    in code: overheidsnetwerken (o.a. I&W) blokkeren `*.vercel.app`
   - **Source**: `../buurtdashboard-config-portal/` (sibling folder)
   - **Dev mode**: Use `VITE_CONFIG_MODE=dev npm run dev` to test unpublished changes
 
 ### Updating Data
-1. Upload new data files to S3
-2. Update URLs in **Config Portal** (https://buurtdashboard-config-portal.vercel.app)
+1. Upload new data files to the bucket (Hetzner, `S3_BASE_URL` in `datasets.js`)
+2. Update URLs in **Config Portal** (https://buurtdashboard-config.cas-platform.nl)
    - CSV Data URL in `dashboard_configs` table
    - Data Download URL
 3. Update indicator configs if column names changed (in `indicators` table)
@@ -160,7 +162,10 @@ Configured for **Vercel** deployment with `@sveltejs/adapter-vercel`.
   splitsing vindt de app geen waarden
 - Check browser console for errors
 - AHN column naming: old-style uses no underscore (`PET29tm34pAHN4`), new-style uses underscore (`BKBgraad_Tot_percLand_AHN3`)
-- Percentage values: 0-1 decimals are auto-converted to 0-100 percentages (only for PET* and perc* columns)
+- Percentage values: 0-1 decimals worden alleen bij `PET*`-kolommen x100 gedaan
+  (`calcPercentagesForEveryClass.js`; in `precalculate-nederland.js` via
+  `indicatorsNeedingConversion`). `perc*`-kolommen staan al in 0-100 - de
+  `perc`-check in `Stat.svelte` kiest alleen het `%`-teken
 - Invalid/missing data values: -9999, -9995, -9991 hebben een eigen melding in beeld;
   -99997 (CBS-onderdrukking) telt als gewoon "geen data". Zie `NO_DATA_CODES` en
   `GENERIC_NO_DATA_CODES` in `src/lib/utils/valueRetrieval.js` - zet een code alleen
