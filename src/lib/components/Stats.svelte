@@ -374,7 +374,10 @@
         <span class="region-label">Nederland</span>
         <span class="notice-text">Niet voor heel Nederland beschikbaar</span>
       </div>
-    {:else}
+    {:else if medianValuesDict["medianValueNederland"] !== null}
+      <!-- null = geen voorberekende Nederland-waarde (meestal: indicator hernoemd in het
+           portal, zie warnMissingNederlandValue). Dan de regel overslaan, net als in
+           BarPlot, in plaats van "null %" te tonen. -->
       <Stat
         {indicatorValueColorscale}
         {indicator}
