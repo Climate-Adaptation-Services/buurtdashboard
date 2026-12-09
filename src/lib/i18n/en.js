@@ -40,5 +40,14 @@ export const english = {
   "Toon hele buurt": "Show entire area",
   "Toon alleen bebouwde kom": "Show only built-up area",
   "Toont alleen data binnen de bebouwde kom. Klik om hele buurt te tonen.": "Shows only data within the built-up area. Click to show the entire neighborhood.",
-  "Klik om alleen data binnen de bebouwde kom te tonen.": "Click to show only data within the built-up area."
+  "Klik om alleen data binnen de bebouwde kom te tonen.": "Click to show only data within the built-up area.",
+  // Accessible names for screen readers (WCAG 2.4.1 / 4.1.2)
+  "Naar_indicatoren": "Skip to the indicators",
+  "Gemeente_wissen": "Clear municipality",
+  "Buurt_wissen": "Clear neighbourhood",
+  "Vergelijk_met_jaar": "Compare with year",
+  "Alle_indicatoren": "all indicators",
+  "Verwijder": "Remove",
+  "Selectie_wissen": "Clear all selected indicators",
+  "Uitleg": "Explanation"
 }

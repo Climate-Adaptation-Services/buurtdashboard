@@ -16,6 +16,7 @@
     nederlandAggregates,
     configStore,
     isUpdatingIndicators,
+    lang,
   } from "$lib/stores"
   import { setupIndicators } from "$lib/services/setupIndicators.js"
   import Modal from "svelte-simple-modal"
@@ -116,6 +117,16 @@
     })()
   })
 
+  // Paginataal volgt de gekozen taal, zodat schermlezers de juiste uitspraak
+  // gebruiken (WCAG 3.1.1). app.html begint op "nl".
+  $: if (browser && $lang) document.documentElement.lang = $lang
+
+  $: pageTitle = $configStore?.dashboardTitle || "Buurtdashboard"
+  // t() leest de taal niet reactief; door $lang mee te geven wordt de tekst
+  // opnieuw bepaald zodra setLanguage() in onMount de taal heeft gezet.
+  const translateForLang = (/** @type {string} */ _currentLang, /** @type {string} */ key) => t(key)
+  $: skipLinkText = translateForLang($lang, "Naar_indicatoren")
+
   // Check if we're in an iframe
   const isIframe = browser && window.parent !== window
 
@@ -189,7 +200,15 @@
 
 <svelte:window bind:innerWidth={screenWidth} />
 
-<svelte:head><link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet" /></svelte:head>
+<svelte:head>
+  <title>{pageTitle}</title>
+  <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet" />
+</svelte:head>
+
+<!-- Toegankelijkheid: skiplink langs het bedieningspaneel en een (onzichtbare) h1,
+     zodat schermlezers de pagina kunnen overzien. De tegeltitels zijn h2. -->
+<a href="#indicatoren" class="skip-link">{skipLinkText}</a>
+<h1 class="sr-only">{pageTitle}</h1>
 
 <div class="container" style="justify-content:{screenWidth < 800 ? 'center' : 'left'}">
   <div class="sidebar" style="position:{screenWidth > 800 ? 'fixed' : 'relative'}">
@@ -199,7 +218,8 @@
     </div>
   </div>
 
-  <div class="indicators" style="margin-left:{screenWidth > 800 ? 400 : 0}px">
+  <!-- <main> is het landmark voor de indicatoren en het doel van de skiplink -->
+  <main id="indicatoren" class="indicators" style="margin-left:{screenWidth > 800 ? 400 : 0}px">
     {#each displayedIndicators as indicator (indicator.title)}
       {#if getIndicatorAttribute(indicator, indicator.attribute)}
         <div
@@ -212,7 +232,7 @@
         </div>
       {/if}
     {/each}
-  </div>
+  </main>
 
   <Tooltip />
 

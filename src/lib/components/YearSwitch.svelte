@@ -2,6 +2,7 @@
   import { getIndicatorStore, selectedNeighbourhoodJSONData, neighbourhoodsInMunicipalityJSONData, configStore, municipalitySelection, allNeighbourhoodsJSONData, nederlandAggregates } from "$lib/stores"
   import { isValidValue } from "$lib/utils/valueRetrieval.js"
   import { getIndicatorAttribute } from "$lib/utils/getIndicatorAttribute.js"
+  import { t } from "$lib/i18n/translate.js"
 
   export let indicator
 
@@ -424,7 +425,8 @@
 <!-- Replacing SVG year switch with two dropdowns -->
 <div class="year-switch-dropdowns {selectedDifference === 'Difference' ? 'less-gap' : ''}">
   <div class="dropdown-wrapper {hasDataLoaded && options.length === 0 ? 'wider' : ''} {selectedOptionHasRange ? 'wider' : ''}">
-    <select class="year-dropdown {isDisabled || (hasDataLoaded && options.length === 0) ? 'disabled' : ''}" value={selectedAHN} on:change={yearClick} style="border: 2px solid {$configStore.mainColor};" disabled={isDisabled || (hasDataLoaded && options.length === 0)}>
+    <!-- aria-label met de indicatornaam: er staan tientallen van deze keuzelijsten op de pagina (WCAG 4.1.2) -->
+    <select aria-label="{t('Jaar')}: {indicator.title}" class="year-dropdown {isDisabled || (hasDataLoaded && options.length === 0) ? 'disabled' : ''}" value={selectedAHN} on:change={yearClick} style="border: 2px solid {$configStore.mainColor};" disabled={isDisabled || (hasDataLoaded && options.length === 0)}>
       {#if !hasDataLoaded}
         <option value="">Laden...</option>
       {:else if options.length === 0}
@@ -449,6 +451,7 @@
   {#if indicator.numerical && options.length > 0}
     <div class="dropdown-wrapper">
       <select
+        aria-label="{t('Vergelijk_met_jaar')}: {indicator.title}"
         class="year-dropdown {selectedDifference === 'Difference' ? 'pseudo-disabled' : ''} {isDisabled ? 'disabled' : ''}"
         value={selectedDifference}
         on:change={yearClickDifference}
@@ -533,11 +536,13 @@
     color: #333;
     background: #f8f8f8;
   }
+  /* Ziet er inactief uit maar is bedienbaar, dus de contrasteis geldt.
+     #8d8d8d met opacity 0.8 haalde 2,3:1; #666 zonder opacity haalt 5,1:1 (WCAG 1.4.3).
+     De streepjesrand blijft het signaal "nog niet actief". */
   .pseudo-disabled {
     background: #f2f2f2 !important;
-    color: #8d8d8d !important;
+    color: #666 !important;
     border-style: dashed !important;
-    opacity: 0.8;
     text-align: center;
     padding-left: 8px;
     padding-right: 8px;

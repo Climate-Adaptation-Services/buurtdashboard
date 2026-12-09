@@ -38,5 +38,14 @@ export const nederlands = {
   "tooltip_bebouwde_kom": "Klik om alle indicatoren te selecteren waarvoor data beschikbaar is voor de bebouwde kom, en toon alleen data binnen de bebouwde kom van de buurt.",
   "tooltip_monitoring": "Klik om alle indicatoren te selecteren waarvoor data beschikbaar is voor meerdere jaren, zodat je ontwikkelingen over tijd kunt analyseren. Deze indicatoren sluiten aan op de Regionale Monitor Klimaatadaptatie.",
   "Toont alleen data binnen de bebouwde kom. Klik om hele buurt te tonen.": "Toont alleen data binnen de bebouwde kom. Klik om hele buurt te tonen.",
-  "Klik om alleen data binnen de bebouwde kom te tonen.": "Klik om alleen data binnen de bebouwde kom te tonen."
+  "Klik om alleen data binnen de bebouwde kom te tonen.": "Klik om alleen data binnen de bebouwde kom te tonen.",
+  // Toegankelijke namen voor schermlezers (WCAG 2.4.1 / 4.1.2)
+  "Naar_indicatoren": "Ga naar de indicatoren",
+  "Gemeente_wissen": "Gemeente wissen",
+  "Buurt_wissen": "Buurt wissen",
+  "Vergelijk_met_jaar": "Vergelijk met jaar",
+  "Alle_indicatoren": "alle indicatoren",
+  "Verwijder": "Verwijder",
+  "Selectie_wissen": "Alle gekozen indicatoren wissen",
+  "Uitleg": "Uitleg"
 }

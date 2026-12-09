@@ -692,7 +692,8 @@
 
   .step-indicator {
     font-size: 12px;
-    color: #888;
+    /* #888 haalde 3,5:1 op wit; #666 haalt 5,7:1 (WCAG 1.4.3) */
+    color: #666;
     margin-bottom: 8px;
   }
 
@@ -747,25 +748,40 @@
   .progress-dots {
     display: flex;
     justify-content: center;
-    gap: 8px;
+    gap: 0;
   }
 
+  /* De klikbare knop is maximaal 24x24px; het zichtbare stipje van 10px zit erin als
+     ::before, zodat het er hetzelfde uitziet als voorheen. Met alle stappen naast elkaar
+     past 24px breed niet in de tooltip en krimpen de knoppen tot ~20px. WCAG 2.5.8 wordt dan
+     gehaald via de uitzondering "equivalent": de knoppen Vorige/Volgende doen
+     hetzelfde en zijn groot genoeg. axe ziet die uitzondering niet en blijft melden. */
   .dot {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .dot::before {
+    content: "";
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    border: none;
     background: #ddd;
-    cursor: pointer;
-    padding: 0;
     transition: all 0.2s;
   }
 
-  .dot:hover {
+  .dot:hover::before {
     background: #bbb;
   }
 
-  .dot.active {
+  .dot.active::before {
     background: #35575a;
     transform: scale(1.2);
   }

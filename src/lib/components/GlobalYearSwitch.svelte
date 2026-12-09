@@ -2,6 +2,7 @@
   import { globalYearSelection, configStore, allNeighbourhoodsJSONData, alleIndicatoren, nederlandAggregates } from "$lib/stores"
   import { isValidValue } from "$lib/utils/valueRetrieval.js"
   import { getIndicatorAttribute } from "$lib/utils/getIndicatorAttribute.js"
+  import { t } from "$lib/i18n/translate.js"
 
   // Get all available AHN versions from all indicators with year variants
   $: indicatorsWithYears = $alleIndicatoren.filter(ind => ind.AHNversie && ind.AHNversie.length > 0)
@@ -178,7 +179,7 @@
 {#if options.length > 0}
 <div class="year-switch-dropdowns {selectedDifference === 'Difference' ? 'less-gap' : ''}">
   <div class="dropdown-wrapper">
-    <select class="year-dropdown" bind:value={selectedAHN} on:change={yearClick} style="border: 2px solid {$configStore.mainColor};">
+    <select aria-label="{t('Jaar')} ({t('Alle_indicatoren')})" class="year-dropdown" bind:value={selectedAHN} on:change={yearClick} style="border: 2px solid {$configStore.mainColor};">
       {#each options as option}
         {#if shouldShowInMainDropdown(option.AHN)}
           <option value={option.AHN} selected={option.AHN == selectedAHN}>{option.Jaar}</option>
@@ -192,6 +193,7 @@
   {/if}
   <div class="dropdown-wrapper">
     <select
+      aria-label="{t('Vergelijk_met_jaar')} ({t('Alle_indicatoren')})"
       class="year-dropdown {selectedDifference === 'Difference' ? 'pseudo-disabled' : ''}"
       bind:value={selectedDifference}
       on:change={yearClickDifference}
@@ -274,11 +276,11 @@
     color: #333;
     background: #f8f8f8;
   }
+  /* Zie YearSwitch.svelte: bedienbaar, dus 4,5:1 nodig (WCAG 1.4.3) */
   .pseudo-disabled {
     background: #f2f2f2 !important;
-    color: #8d8d8d !important;
+    color: #666 !important;
     border-style: dashed !important;
-    opacity: 0.8;
   }
   .arrow-between {
     font-size: 28px;

@@ -2,7 +2,7 @@
   import { indicatorsSelection, URLParams, monitoringOverTijdActive, gebiedsselectieActive } from "$lib/stores"
   import { addURLParameter, removeURLParameter } from "$lib/services/urlManager"
   import { t } from "$lib/i18n/translate.js"
-  import { onDestroy } from "svelte"
+  import { onDestroy, tick } from "svelte"
 
   export let allIndicators
 
@@ -10,6 +10,7 @@
 
   let searchText = ''
   let isOpen = false
+  /** @type {HTMLDivElement | undefined} */
   let dropdownRef
   let inputContainerRef
 
@@ -271,6 +272,63 @@
     removeURLParameter()
   }
 
+  // --- Toetsenbord (WCAG 2.1.1) ---
+  // Het menu klapt niet meer open bij focus: anders moest je met Tab langs alle
+  // indicatoren om voorbij het filter te komen. Openen gaat met typen, klikken of
+  // pijl omlaag; pijl op/omlaag loopt door de lijst, Escape sluit.
+  const FILTER_INPUT_ID = "indicator-filter-input"
+
+  /** @returns {HTMLElement[]} */
+  function menuItems() {
+    return dropdownRef ? Array.from(dropdownRef.querySelectorAll(".indicator-item")) : []
+  }
+
+  function focusFilterInput() {
+    document.getElementById(FILTER_INPUT_ID)?.focus()
+  }
+
+  /** @param {KeyboardEvent} event */
+  async function handleFilterKeydown(event) {
+    if (event.key === "Escape" && isOpen) {
+      isOpen = false
+      focusFilterInput()
+      return
+    }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
+
+    const items = menuItems()
+    const current = items.indexOf(/** @type {HTMLElement} */ (document.activeElement))
+    const onInput = document.activeElement?.id === FILTER_INPUT_ID
+    if (current === -1 && !onInput) return // bv. op een tag-knop: niets doen
+
+    event.preventDefault()
+    if (event.key === "ArrowDown") {
+      if (!isOpen) {
+        isOpen = true
+        await tick()
+      }
+      const next = menuItems()[current + 1]
+      next?.focus()
+    } else if (current > 0) {
+      items[current - 1].focus()
+    } else if (current === 0) {
+      focusFilterInput()
+    }
+  }
+
+  // Een gekozen indicator verdwijnt uit de lijst. Zet de focus op de regel die nu op
+  // die plek staat, anders valt de toetsenbordfocus terug naar het begin van de pagina.
+  /** @param {string} title */
+  async function selectFromMenu(title) {
+    const index = menuItems().findIndex((item) => item === document.activeElement)
+    selectIndicator(title)
+    if (index === -1) return
+    await tick()
+    const items = menuItems()
+    if (items.length > 0) items[Math.min(index, items.length - 1)].focus()
+    else focusFilterInput()
+  }
+
   // Close dropdown when clicking outside
   function handleClickOutside(event) {
     if (dropdownRef && !dropdownRef.contains(event.target)) {
@@ -282,8 +340,11 @@
 <svelte:window on:click={handleClickOutside} on:resize={updateMenuPlacement} />
 
 {#if allIndicators && allIndicators.length > 0}
-<div class="custom-multiselect" bind:this={dropdownRef}>
-  <p style="margin-bottom:5px">{`Filter ${t("indicatoren")}:`}</p>
+<!-- De keydown-handler vangt pijltjes en Escape op van het zoekveld en de menuknoppen
+     binnenin (zie handleFilterKeydown); de div zelf is niet bedienbaar. -->
+<!-- svelte-ignore a11y-no-static-element-interactions -->
+<div class="custom-multiselect" bind:this={dropdownRef} on:keydown={handleFilterKeydown}>
+  <label class="filter-label" for="indicator-filter-input">{`Filter ${t("indicatoren")}:`}</label>
 
   <!-- Global filter toggles -->
   <div class="global-filters">
@@ -317,18 +378,19 @@
     {#each $indicatorsSelection as selected}
       <span class="tag">
         {selected}
-        <button on:click|stopPropagation={() => removeIndicator(selected)}>×</button>
+        <button type="button" aria-label="{t('Verwijder')} {selected}" on:click|stopPropagation={() => removeIndicator(selected)}>×</button>
       </span>
     {/each}
     <input
+      id="indicator-filter-input"
       type="text"
       placeholder={$indicatorsSelection.length === 0 ? "Zoek indicatoren..." : ""}
       bind:value={searchText}
-      on:focus={() => isOpen = true}
-      on:click|stopPropagation
+      on:input={() => isOpen = true}
+      on:click|stopPropagation={() => isOpen = true}
     />
     {#if $indicatorsSelection.length > 0}
-      <button class="clear-all-btn" on:click|stopPropagation={clearAll}>×</button>
+      <button type="button" class="clear-all-btn" aria-label={t("Selectie_wissen")} on:click|stopPropagation={clearAll}>×</button>
     {/if}
   </div>
 
@@ -344,9 +406,11 @@
           <div class="category-header">{category}</div>
         {/if}
         {#each indicators as indicator}
-          <div class="indicator-item" on:click={() => selectIndicator(indicator.title)}>
+          <!-- Knop i.p.v. div: met Enter/spatie te kiezen (WCAG 2.1.1). Geen volledig
+               ARIA-combobox; de pijltjes werken via handleFilterKeydown. -->
+          <button type="button" class="indicator-item" on:click={() => selectFromMenu(indicator.title)}>
             {indicator.title}
-          </div>
+          </button>
         {/each}
       {/each}
       {#if filteredCategories.length === 0}
@@ -359,7 +423,8 @@
 
 <style>
   .custom-multiselect {
-    width: 330px;
+    /* min(): op smalle schermen (en bij 400% zoom) niet breder dan de zijbalk (WCAG 1.4.10) */
+    width: min(330px, 100%);
     color: white;
     font-size: 12px;
     position: relative;
@@ -378,6 +443,18 @@
     min-height: 34px;
     cursor: text;
     position: relative;
+  }
+
+  /* Was een <p>; dezelfde marges als toen (1em boven, 5px onder) */
+  .filter-label {
+    display: block;
+    margin: 1em 0 5px;
+  }
+
+  /* Het invoerveld zelf heeft outline: none; de focus is zichtbaar op de rand (WCAG 2.4.7) */
+  .input-container:focus-within {
+    outline: 2px solid white;
+    outline-offset: 2px;
   }
 
   .tag {
@@ -469,7 +546,8 @@
   }
 
   .category-header {
-    color: steelblue;
+    /* steelblue haalde op #e5e3e3 maar 3,2:1; dit donkerdere blauw haalt 4,5:1 (WCAG 1.4.3) */
+    color: #2c5a80;
     background-color: #e5e3e3;
     text-align: center;
     padding: 8px;
@@ -478,20 +556,32 @@
   }
 
   .indicator-item {
+    /* knopopmaak neutraliseren zodat het eruitziet als de oude lijstregel */
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: none;
+    font: inherit;
     padding: 8px 12px;
     cursor: pointer;
     color: black;
     background-color: white;
   }
 
-  .indicator-item:hover {
+  .indicator-item:hover,
+  .indicator-item:focus-visible {
     background-color: #f0f0f0;
+  }
+
+  .indicator-item:focus-visible {
+    outline: 2px solid #36575a;
+    outline-offset: -2px;
   }
 
   .no-results {
     padding: 12px;
     text-align: center;
-    color: #999;
+    color: #666;
   }
 
   .global-filters {

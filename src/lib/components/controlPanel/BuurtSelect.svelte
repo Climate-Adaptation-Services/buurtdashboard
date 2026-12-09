@@ -3,6 +3,7 @@
   import { addURLParameter, removeURLParameter } from "$lib/services/urlManager"
   import { selectAll } from "d3"
   import Select from "svelte-select"
+  import SelectClearIcon from "./SelectClearIcon.svelte"
   import { t } from "$lib/i18n/translate.js"
 
   export let lijstAlleBuurtenInMunicipalityVoorDropdown
@@ -38,12 +39,17 @@
 </script>
 
 {#if $municipalitySelection !== null}
-  <p class="select-title">{t("Buurt")}:</p>
+  <label class="select-title" for="buurt-select">{t("Buurt")}:</label>
   <Select
+    id="buurt-select"
     items={lijstAlleBuurtenInMunicipalityVoorDropdown}
     placeholder="{t('Zoek_buurt')}..."
     value={$neighbourhoodSelection}
     on:change={handleBuurtChange}
     on:clear={handleBuurtClear}
-  />
+  >
+    <svelte:fragment slot="clear-icon">
+      <SelectClearIcon label={t("Buurt_wissen")} />
+    </svelte:fragment>
+  </Select>
 {/if}

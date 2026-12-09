@@ -35,6 +35,12 @@
     indicatorInfoPosition = isRightmost ? 0 : actualIndicatorWidth
   })
 
+  // De uitleg verschijnt bij hover én bij toetsenbordfocus, en Escape verbergt hem
+  // (WCAG 2.1.1 en 1.4.13). Voorheen alleen via CSS-hover op een <h3>: niet te
+  // bereiken met het toetsenbord en onzichtbaar voor schermlezers.
+  let infoVisible = false
+  $: infoId = "indicator-info-tekst-" + sanitizeClassName(indicator.title)
+
   function handleCategoryMouseOver(e) {
     tooltipRegion.set({
       'region': t('Categorie'),
@@ -48,7 +54,24 @@
   }
 </script>
 
-<h3 class="question-mark" style="background-color:{$configStore.mainColor}">i</h3>
+<!-- Knop i.p.v. <h3>: focusbaar, en geen lege kop "i" in de kopstructuur.
+     aria-describedby laat schermlezers de beschrijving voorlezen, ook als de ballon verborgen is. -->
+<button
+  type="button"
+  class="question-mark"
+  style="background-color:{$configStore.mainColor}"
+  aria-label="{t('Uitleg')}: {indicator.title}"
+  aria-describedby={infoId}
+  on:mouseenter={() => (infoVisible = true)}
+  on:mouseleave={() => (infoVisible = false)}
+  on:focus={() => (infoVisible = true)}
+  on:blur={() => (infoVisible = false)}
+  on:keydown={(e) => {
+    if (e.key === "Escape") infoVisible = false
+  }}
+>
+  <span aria-hidden="true">i</span>
+</button>
 <img
   class="category"
   src="{(indicator.dutchCategory || indicator.category) + $configStore.categoryPath}.png"
@@ -56,12 +79,17 @@
   on:mouseover={handleCategoryMouseOver}
   on:mouseout={handleCategoryMouseOut}
 />
-<div class={"indicator-info indicator-info-" + sanitizeClassName(indicator.title)} style="left:{indicatorInfoPosition}px">
+<div
+  class={"indicator-info indicator-info-" + sanitizeClassName(indicator.title)}
+  class:visible={infoVisible}
+  role="tooltip"
+  style="left:{indicatorInfoPosition}px"
+>
   <p class="title" style="background-color:{$configStore.mainColor}">
     <strong>{indicator.title}</strong>
   </p>
   <hr />
-  <p class="description">{indicator.description}</p>
+  <p class="description" id={infoId}>{indicator.description}</p>
 </div>
 
 <style>
@@ -92,19 +120,29 @@
     object-fit: contain;
   }
 
-  h3 {
+  /* Was een <h3>; dezelfde opmaak, plus de knopopmaak van de browser uitgezet */
+  .question-mark {
     margin: 0;
-    position: absolute;
+    border: none;
     border-radius: 50%;
     color: white;
+    font-family: inherit;
+    font-weight: bold;
     cursor: default;
     box-sizing: border-box;
+  }
+
+  .question-mark:focus-visible {
+    outline: 2px solid #36575b;
+    outline-offset: 2px;
   }
 
   .indicator-info {
     visibility: hidden;
     position: absolute;
-    width: 300px;
+    /* min(): niet breder dan het scherm, anders scrolt de pagina op smalle
+       schermen en bij 400% zoom horizontaal (WCAG 1.4.10). 60px = padding + marge */
+    width: min(300px, calc(100vw - 60px));
     background-color: white;
     top: 0;
     z-index: 1000;
@@ -133,7 +171,7 @@
     margin: 0;
   }
 
-  .question-mark:hover ~ .indicator-info {
+  .indicator-info.visible {
     visibility: visible;
   }
 

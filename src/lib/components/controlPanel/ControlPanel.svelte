@@ -76,30 +76,35 @@
 <div class="search">
   <div>
     {#if $configStore.sidebarImage}
-      <img src={$configStore.sidebarImage} class="dord-icon" alt="Sidebar background" />
+      <!-- Achtergrondafbeelding, decoratief -->
+      <img src={$configStore.sidebarImage} class="dord-icon" alt="" />
     {/if}
+    <!-- Echte knoppen en een link met de tekst erin, zodat ze met het toetsenbord
+         werken en een naam hebben voor schermlezers (WCAG 2.1.1, 4.1.2). De iconen
+         zijn decoratief: de tekst ernaast is de naam. -->
     <div class="download-and-about top-icons">
-      <div class="about intro-icon" on:click={() => laatMeerInfoPanelZien("intro")}>
-        <img src="./about.png" width="30px" />
-        <p class="download-and-about-text">Intro dashboard</p>
-      </div>
+      <button type="button" class="about intro-icon" on:click={() => laatMeerInfoPanelZien("intro")}>
+        <img src="./about.png" width="30px" alt="" />
+        <span class="download-and-about-text">Intro dashboard</span>
+      </button>
       <!-- Original carousel code (kept for reference):
       <div class="about" on:click={() => laatMeerInfoPanelZien("graphs")}>
         <img src="./uitleg-grafieken.png" width="40px" />
         <p class="download-and-about-text">{t("Uitleg_grafieken")}</p>
       </div>
       -->
-      <div class="about" on:click={() => dispatch('openTutorial')}>
-        <img src="./compass.png" width="30px" class="white-icon tutorial-icon" alt="Tutorial" />
-        <p class="download-and-about-text">Tutorial</p>
-      </div>
-      <div class="download download-icon">
-        <a
-          href={$configStore.dataDownloadLocation}
-          download="BuurtdashboardDataDownload.xlsx"><img src="./download.png" width="30px" /></a
-        >
-        <p class="download-and-about-text">Download data</p>
-      </div>
+      <button type="button" class="about" on:click={() => dispatch('openTutorial')}>
+        <img src="./compass.png" width="30px" class="white-icon tutorial-icon" alt="" />
+        <span class="download-and-about-text">Tutorial</span>
+      </button>
+      <a
+        class="download download-icon"
+        href={$configStore.dataDownloadLocation}
+        download="BuurtdashboardDataDownload.xlsx"
+      >
+        <img src="./download.png" width="30px" alt="" />
+        <span class="download-and-about-text">Download data</span>
+      </a>
     </div>
     <br />
     <GemeenteSelect {lijstAlleGemeentesVoorDropdown} />
@@ -133,19 +138,37 @@
     align-items: center;
     flex-direction: column;
     cursor: pointer;
+    /* knop- en linkopmaak van de browser neutraliseren */
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: none;
   }
 
+  .download:focus-visible,
+  .about:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  /* Opacity in plaats van visibility: visibility: hidden haalt de tekst ook bij
+     schermlezers weg, en dan hebben de knoppen geen naam. */
   .download-and-about-text {
-    visibility: hidden;
+    display: block;
+    opacity: 0;
     margin-top: 5px;
     margin-bottom: 0px;
   }
 
-  .download:hover .download-and-about-text {
-    visibility: visible;
-  }
-  .about:hover .download-and-about-text {
-    visibility: visible;
+  .download:hover .download-and-about-text,
+  .about:hover .download-and-about-text,
+  .download:focus-visible .download-and-about-text,
+  .about:focus-visible .download-and-about-text {
+    opacity: 1;
   }
 
   .dord-icon {
