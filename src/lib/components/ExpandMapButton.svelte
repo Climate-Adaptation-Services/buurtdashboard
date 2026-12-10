@@ -58,9 +58,6 @@
     tooltipRegion.set(null)
   }
 
-  // Geaggregeerde kaarten tekenen zelf al een info-icoon rechtsboven (28px op y=6),
-  // dus daar zakt de knop eronder in plaats van ernaast
-  $: topOffset = indicator.aggregatedIndicator === true ? 38 : 6
 </script>
 
 <svelte:window bind:innerWidth={screenWidth} />
@@ -70,7 +67,7 @@
     bind:this={buttonElement}
     type="button"
     class="expand-map"
-    style="background-color:{$configStore.mainColor}; top:{topOffset}px"
+    style="background-color:{$configStore.mainColor}"
     on:click={openMapModal}
     on:mouseover={showTooltip}
     on:mouseout={hideTooltip}
@@ -95,8 +92,10 @@
 <style>
   .expand-map {
     /* Rechtsboven in de kaartcontainer (.indicator-map is position: relative).
-       top wordt inline gezet: bij geaggregeerde kaarten staat het info-icoon erboven. */
+       Bij geaggregeerde kaarten stond hier eerst een info-icoon en zakte de knop
+       naar 38px; dat icoon is weg (uitleg staat nu in de tegel-i), dus overal 6px. */
     position: absolute;
+    top: 6px;
     right: 6px;
     z-index: 10;
     width: 28px;
