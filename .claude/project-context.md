@@ -28,11 +28,12 @@ Het Buurtdashboard is een interactieve kaartvisualisatie-applicatie voor het ton
 
 ### Config Portal Integratie
 
-De sveltekitapp haalt configuraties van de Vercel-hosted config portal:
+De sveltekitapp haalt configuraties van de config portal (gehost op Vercel, eigen domein;
+`*.vercel.app` wordt door overheidsnetwerken geblokkeerd):
 
-**API Endpoints**:
-- CSV (indicators): `https://buurtdashboard-config-portal.vercel.app/api/config/[slug]/csv?mode=[dev|published]`
-- JSON (dashboard config): `https://buurtdashboard-config-portal.vercel.app/api/config/[slug]/json?mode=[dev|published]`
+**API Endpoints** (basis-URL = `CONFIG_PORTAL_URL` in `src/lib/datasets.js`):
+- CSV (indicators): `https://buurtdashboard-config-portal.cas-platform.com/api/config/[slug]/csv?mode=[dev|published]`
+- JSON (dashboard config): `https://buurtdashboard-config-portal.cas-platform.com/api/config/[slug]/json?mode=[dev|published]`
 
 **Environment variabele** (in `.env`):
 ```

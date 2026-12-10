@@ -400,7 +400,7 @@ function yearClick(change) {
 // src/lib/datasets.js
 export const DATASET_VERSION = '20260204'
 export const BUURT_GEOJSON_URL = "https://..."
-export const CONFIG_PORTAL_URL = "https://buurtdashboard-config.cas-platform.nl"
+export const CONFIG_PORTAL_URL = "https://buurtdashboard-config-portal.cas-platform.com"
 // Note: CSV URLs are fetched from Config Portal, not hardcoded
 ```
 
@@ -423,7 +423,7 @@ export const CONFIG_PORTAL_URL = "https://buurtdashboard-config.cas-platform.nl"
 
 **Workflow When Updating Data**:
 1. Upload new CSV to the bucket (Hetzner)
-2. Update URLs in **Config Portal** (https://buurtdashboard-config.cas-platform.nl)
+2. Update URLs in **Config Portal** (https://buurtdashboard-config-portal.cas-platform.com)
 3. Update `DATASET_VERSION` in `src/lib/datasets.js`
 4. Run `VITE_CONFIG_MODE=dev npm run precalculate-nederland`
 5. Test with `VITE_CONFIG_MODE=dev npm run dev`

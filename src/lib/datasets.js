@@ -8,7 +8,8 @@ export const DATASET_VERSION = '20261209';
 // Config Portal base URL. Eigen domein i.p.v. *.vercel.app: overheidsnetwerken
 // (o.a. het ministerie van I&W) blokkeren vercel.app, waardoor de config-fetch
 // daar faalde en het dashboard een "500 Internal Error" toonde.
-export const CONFIG_PORTAL_URL = "https://buurtdashboard-config.cas-platform.nl";
+// Sinds 10 dec 2026 op cas-platform.com (was buurtdashboard-config.cas-platform.nl).
+export const CONFIG_PORTAL_URL = "https://buurtdashboard-config-portal.cas-platform.com";
 
 // S3 base URL for preconnect
 export const S3_BASE_URL = "https://buurtdashboard-data.fsn1.your-objectstorage.com";

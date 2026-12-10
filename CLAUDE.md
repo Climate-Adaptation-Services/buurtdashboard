@@ -60,8 +60,11 @@ Tests located in `/tests/`
   - Dit is wat de app daadwerkelijk laadt; de landelijke CSV is alleen nog bron
   - Zie "Data laadt per gemeente" hieronder
 - **Config Portal**: Single source of truth for data URLs and indicator configs
-  - **Live**: https://buurtdashboard-config.cas-platform.nl (= `CONFIG_PORTAL_URL` in `datasets.js`)
-  - Het oude `buurtdashboard-config-portal.vercel.app` werkt nog, maar gebruik het niet
+  - **Live**: https://buurtdashboard-config-portal.cas-platform.com (= `CONFIG_PORTAL_URL` in `datasets.js`)
+  - Domeinen sinds 10 dec 2026 op **cas-platform.com** (DNS bij zxcs, A-record naar Vercel):
+    dashboard `buurtdashboard.cas-platform.com`, dev-branch `buurtdashboard-dev.cas-platform.com`
+    (gebouwd met `VITE_CONFIG_MODE=dev`), portal `buurtdashboard-config-portal.cas-platform.com`
+  - De oude adressen (`*.cas-platform.nl`, `*.vercel.app`) werken nog, maar gebruik ze niet
     in code: overheidsnetwerken (o.a. I&W) blokkeren `*.vercel.app`
   - **Source**: `../buurtdashboard-config-portal/` (sibling folder)
   - **Dev mode**: Use `VITE_CONFIG_MODE=dev npm run dev` to test unpublished changes
@@ -72,7 +75,7 @@ Tests located in `/tests/`
    Check ook of er kolommen verdwenen zijn die de code of het portal nog gebruikt
 1. Upload new data files to the bucket (Hetzner, `S3_BASE_URL` in `datasets.js`)
    - CSV (gz) in `csvdata/`, Excel-download in `data-download/`, naast de oude bestanden
-2. Update URLs in **Config Portal** (https://buurtdashboard-config.cas-platform.nl)
+2. Update URLs in **Config Portal** (https://buurtdashboard-config-portal.cas-platform.com)
    - CSV Data URL in `dashboard_configs` table
    - Data Download URL
 3. Update indicator configs if column names changed (in `indicators` table)
