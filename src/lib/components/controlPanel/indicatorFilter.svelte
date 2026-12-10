@@ -423,8 +423,13 @@
 
 <style>
   .custom-multiselect {
-    /* min(): op smalle schermen (en bij 400% zoom) niet breder dan de zijbalk (WCAG 1.4.10) */
-    width: min(330px, 100%);
+    /* Vaste breedte + max-width, NIET width: min(330px, 100%). De zijbalk is
+       position: fixed zonder eigen breedte en wordt zo breed als zijn inhoud;
+       met een percentage-breedte telt het filter dan als "alle tags op één
+       regel" en groeide de zijbalk met elke gekozen indicator (tot >1000px).
+       max-width laat het filter op smalle schermen / 400% zoom krimpen (WCAG 1.4.10). */
+    width: 330px;
+    max-width: 100%;
     color: white;
     font-size: 12px;
     position: relative;

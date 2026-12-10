@@ -12,12 +12,10 @@
   } from "$lib/stores"
   // Note: Using per-indicator year selection via indicatorStore (not global)
   import { geoMercator, geoPath, selectAll } from "d3"
-  import { t } from "$lib/i18n/translate.js"
   import MapPath from "./MapPath.svelte"
   import { onMount, tick } from "svelte"
   import { LeafletMapManager } from "$lib/map/LeafletMapManager.js"
   import { sanitizeClassName } from "$lib/utils/sanitizeClassName.js"
-  import { scopedSelect } from "$lib/utils/interactionScope.js"
 
   // Leaflet map manager
   let mapManager = new LeafletMapManager()
@@ -53,12 +51,9 @@
   export let mapType
   export let indicatorValueColorscale
   export let indicator
-  // Maat en marge van het info-icoon op de indicatorkaart. Standaard 28px met 6px
-  // marge, gelijk aan ExpandMapButton in de tegel; de modal zet hem op 24px zodat
-  // hij onder het sluitkruisje uitlijnt.
-  export let infoIconSize = 28
-  export let infoIconInset = 6
-  $: infoIconX = mapWidth - infoIconInset - infoIconSize
+  // Geen eigen info-icoon meer op de kaart: de uitleg over de kaartkleuren van
+  // geaggregeerde indicatoren staat in de uitlegballon van de tegel (IndicatorInfo)
+  // en als tekst onder de kaart in MapModal. Eén soort i-tje in het hele dashboard.
 
   // Define projection and path variables
   let projection
@@ -99,17 +94,6 @@
 
   $: {
     path = projection ? geoPath(projection) : null
-  }
-
-  function aggregatedMapInfo() {
-    const className = ".tooltip-multi" + sanitizeClassName(indicator.title)
-    // scopedSelect: met de kaartmodal open staat deze tooltip twee keer in de DOM
-    scopedSelect(className).style("visibility", "visible")
-  }
-
-  function aggregatedMapInfoOut() {
-    const className = ".tooltip-multi" + sanitizeClassName(indicator.title)
-    scopedSelect(className).style("visibility", "hidden")
   }
 
   // Use dedicated indicator store for difference mode detection (naturally isolated)
@@ -230,17 +214,6 @@
             />
           {/each}
         {/if}
-        {#if indicator && indicator.aggregatedIndicator === true}
-          <image
-            href="info.png"
-            opacity="0.7"
-            width="20"
-            y="5"
-            x={mapWidth - 25}
-            on:mouseover={() => aggregatedMapInfo()}
-            on:mouseout={() => aggregatedMapInfoOut()}
-          />
-        {/if}
       </svg>
       <!-- Transparency control -->
       <div class="transparency-control">
@@ -269,25 +242,7 @@
         />
       {/each}
     {/if}
-    {#if indicator && indicator.aggregatedIndicator === true}
-      <image
-        href="info.png"
-        opacity="0.7"
-        width={infoIconSize}
-        height={infoIconSize}
-        y={infoIconInset}
-        x={infoIconX}
-        on:mouseover={() => aggregatedMapInfo()}
-        on:mouseout={() => aggregatedMapInfoOut()}
-      />
-    {/if}
   </svg>
-{/if}
-
-{#if indicator && indicator.aggregatedIndicator === true}
-  <div class={"tooltip-multi tooltip-multi" + sanitizeClassName(indicator.title)}>
-    <p>{t("multi-indicator-map-explanation")}</p>
-  </div>
 {/if}
 
 <style>
@@ -305,12 +260,6 @@
     left: 0;
     z-index: 2;
     pointer-events: none;
-  }
-
-  /* Enable pointer events for paths and info icons */
-
-  svg image[href="info.png"] {
-    pointer-events: auto;
   }
 
   /* Ensure wheel events can pass through shapes to Leaflet map */
@@ -395,36 +344,6 @@
 
   .main-map {
     background: transparent;
-  }
-
-  .tooltip-multi {
-    visibility: hidden;
-    position: absolute;
-    width: 200px;
-    background-color: white;
-    right: 40px;
-    top: 0;
-    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
-    border-radius: 20px;
-    padding: 0px 10px 0px 10px;
-    z-index: 10;
-  }
-
-  /* CSS transitions for smooth shape animation during reprojection */
-  /* Different transition speeds for zoom vs pan operations */
-
-  svg image {
-    transition:
-      x 0.21s ease-out,
-      y 0.21s ease-out;
-  }
-
-  /* Fast transitions during panning */
-
-  svg.panning image {
-    transition:
-      x 0.05s ease-out,
-      y 0.05s ease-out;
   }
 
   /* Import Leaflet CSS when needed */

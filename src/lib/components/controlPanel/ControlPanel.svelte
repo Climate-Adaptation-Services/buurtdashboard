@@ -22,6 +22,7 @@
   import IndicatorFilter from "./indicatorFilter.svelte"
   import GemeenteSelect from "./GemeenteSelect.svelte"
   import BuurtSelect from "./BuurtSelect.svelte"
+  import InfoIcon from "$lib/components/InfoIcon.svelte"
   import { t } from "$lib/i18n/translate.js"
 
   const dispatch = createEventDispatcher()
@@ -84,7 +85,8 @@
          zijn decoratief: de tekst ernaast is de naam. -->
     <div class="download-and-about top-icons">
       <button type="button" class="about intro-icon" on:click={() => laatMeerInfoPanelZien("intro")}>
-        <img src="./about.png" width="30px" alt="" />
+        <!-- Zelfde i-icoon als in de tegels, omgekeerd voor de donkere zijbalk -->
+        <InfoIcon size={30} fill="white" color={$configStore.backgroundColor || "#36575B"} />
         <span class="download-and-about-text">Intro dashboard</span>
       </button>
       <!-- Original carousel code (kept for reference):

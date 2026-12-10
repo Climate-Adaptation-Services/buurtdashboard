@@ -1,45 +1,48 @@
 <script>
   import { AHNSelecties, allMunicipalitiesJSONData, configStore, neighbourhoodsInMunicipalityJSONData, tooltipRegion } from "$lib/stores"
-  import { afterUpdate } from "svelte"
+  import { tick } from "svelte"
   import { getIndicatorAttribute } from "$lib/utils/getIndicatorAttribute"
   import { t } from "$lib/i18n/translate.js"
   import { sanitizeClassName } from "$lib/utils/sanitizeClassName.js"
+  import InfoIcon from "./InfoIcon.svelte"
 
   export let indicator
-
-  let indicatorInfoPosition
-  let isRightmost = false
-
-  afterUpdate(() => {
-    const className = "indicator-info-" + sanitizeClassName(indicator.title)
-    const infoElement = document.getElementsByClassName(className)[0]
-    if (!infoElement) return
-
-    const rect = infoElement.getBoundingClientRect()
-    const spaceToRight = window.innerWidth - rect.right
-
-    // If there's less than 310px space to the right (tooltip width 300px + small margin),
-    // indicator is rightmost -> position tooltip flush with RIGHT edge (overlapping)
-    // Otherwise -> position tooltip to the right of indicator (not overlapping)
-    isRightmost = spaceToRight < 310
-
-    // Get the actual indicator element width from the DOM
-    const indicatorElement = infoElement.closest('.indicator-div')
-    const indicatorRect = indicatorElement ? indicatorElement.getBoundingClientRect() : null
-    // 400 als noodgreep wanneer de meting mislukt; graphWidth was hier altijd undefined
-    const actualIndicatorWidth = indicatorRect ? indicatorRect.width : 400
-
-    // Position flush with indicator borders:
-    // - If rightmost: position at left edge (0px) flush with left side
-    // - If not rightmost: position at indicator's right edge (actualIndicatorWidth) to be flush
-    indicatorInfoPosition = isRightmost ? 0 : actualIndicatorWidth
-  })
 
   // De uitleg verschijnt bij hover én bij toetsenbordfocus, en Escape verbergt hem
   // (WCAG 2.1.1 en 1.4.13). Voorheen alleen via CSS-hover op een <h3>: niet te
   // bereiken met het toetsenbord en onzichtbaar voor schermlezers.
   let infoVisible = false
   $: infoId = "indicator-info-tekst-" + sanitizeClassName(indicator.title)
+  // Bij geaggregeerde indicatoren staat hier ook de uitleg over de kaartkleuren.
+  // Die had eerst een eigen (ander) i-tje op de kaart, alleen bedienbaar met de muis.
+  $: mapInfoId = "indicator-info-kaart-" + sanitizeClassName(indicator.title)
+  $: describedBy = indicator.aggregatedIndicator === true ? `${infoId} ${mapInfoId}` : infoId
+
+  /** @type {HTMLDivElement | undefined} */
+  let infoElement
+  let indicatorInfoPosition = 0
+
+  // Plaats de ballon pas op het moment dat hij verschijnt. Verborgen staat hij op
+  // display: none en telt hij niet mee in de layout.
+  // Voorheen stond hij altijd in de layout (visibility: hidden) en werd hij in
+  // afterUpdate geplaatst op basis van zijn eigen, verouderde positie. Na het kiezen
+  // van indicatoren klopte die niet meer: de onzichtbare ballon van de meest rechtse
+  // tegel stak dan buiten beeld en de pagina scrolde ~65px horizontaal.
+  async function showInfo() {
+    infoVisible = true
+    await tick()
+    const tile = infoElement?.closest(".indicator-div")
+    if (!infoElement || !tile) return
+    const tileRect = tile.getBoundingClientRect()
+    // clientWidth: zonder de verticale scrollbalk, anders net te veel ruimte
+    const spaceToRight = document.documentElement.clientWidth - tileRect.right
+    // Past hij rechts naast de tegel, dan daar; anders over de tegel heen, links uitgelijnd
+    indicatorInfoPosition = spaceToRight >= infoElement.offsetWidth + 10 ? tileRect.width : 0
+  }
+
+  function hideInfo() {
+    infoVisible = false
+  }
 
   function handleCategoryMouseOver(e) {
     tooltipRegion.set({
@@ -59,18 +62,17 @@
 <button
   type="button"
   class="question-mark"
-  style="background-color:{$configStore.mainColor}"
   aria-label="{t('Uitleg')}: {indicator.title}"
-  aria-describedby={infoId}
-  on:mouseenter={() => (infoVisible = true)}
-  on:mouseleave={() => (infoVisible = false)}
-  on:focus={() => (infoVisible = true)}
-  on:blur={() => (infoVisible = false)}
+  aria-describedby={describedBy}
+  on:mouseenter={showInfo}
+  on:mouseleave={hideInfo}
+  on:focus={showInfo}
+  on:blur={hideInfo}
   on:keydown={(e) => {
-    if (e.key === "Escape") infoVisible = false
+    if (e.key === "Escape") hideInfo()
   }}
 >
-  <span aria-hidden="true">i</span>
+  <InfoIcon size={28} fill={$configStore.mainColor} color="white" />
 </button>
 <img
   class="category"
@@ -82,6 +84,7 @@
 <div
   class={"indicator-info indicator-info-" + sanitizeClassName(indicator.title)}
   class:visible={infoVisible}
+  bind:this={infoElement}
   role="tooltip"
   style="left:{indicatorInfoPosition}px"
 >
@@ -90,6 +93,9 @@
   </p>
   <hr />
   <p class="description" id={infoId}>{indicator.description}</p>
+  {#if indicator.aggregatedIndicator === true}
+    <p class="description map-explanation" id={mapInfoId}>{t("multi-indicator-map-explanation")}</p>
+  {/if}
 </div>
 
 <style>
@@ -120,14 +126,13 @@
     object-fit: contain;
   }
 
-  /* Was een <h3>; dezelfde opmaak, plus de knopopmaak van de browser uitgezet */
+  /* Was een <h3> met een "i" als tekst; nu een knop met het gedeelde InfoIcon.
+     Het rondje zit in het icoon, de knop zelf is doorzichtig. */
   .question-mark {
     margin: 0;
     border: none;
     border-radius: 50%;
-    color: white;
-    font-family: inherit;
-    font-weight: bold;
+    background: transparent;
     cursor: default;
     box-sizing: border-box;
   }
@@ -137,8 +142,9 @@
     outline-offset: 2px;
   }
 
+  /* display: none i.p.v. visibility: hidden - zie showInfo() */
   .indicator-info {
-    visibility: hidden;
+    display: none;
     position: absolute;
     /* min(): niet breder dan het scherm, anders scrolt de pagina op smalle
        schermen en bij 400% zoom horizontaal (WCAG 1.4.10). 60px = padding + marge */
@@ -171,8 +177,12 @@
     margin: 0;
   }
 
+  .map-explanation {
+    margin-top: 0.5rem;
+  }
+
   .indicator-info.visible {
-    visibility: visible;
+    display: block;
   }
 
 </style>

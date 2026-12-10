@@ -119,18 +119,13 @@
       </p>
       <div class="map-column" bind:clientWidth={mapWidth} bind:clientHeight={mapHeight}>
         {#if mapWidth > 0 && mapHeight > 0}
-          <!-- 24px, zelfde maat als het sluitkruisje van de modal, rechts uitgelijnd -->
-          <Map
-            {mapWidth}
-            {mapHeight}
-            mapType={"indicator map"}
-            {indicatorValueColorscale}
-            {indicator}
-            infoIconSize={24}
-            infoIconInset={0}
-          />
+          <Map {mapWidth} {mapHeight} mapType={"indicator map"} {indicatorValueColorscale} {indicator} />
         {/if}
       </div>
+      {#if indicator.aggregatedIndicator === true}
+        <!-- Stond eerst achter een eigen i-tje op de kaart; hier is ruimte om het gewoon te tonen -->
+        <p class="map-explanation">{t("multi-indicator-map-explanation")}</p>
+      {/if}
     </div>
   </div>
 
@@ -243,6 +238,14 @@
     flex: 1 1 auto;
     min-height: 0;
     position: relative;
+  }
+
+  .map-explanation {
+    flex: 0 0 auto;
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 13px;
+    color: #645f5e;
   }
 
   .modal-footer {
