@@ -96,7 +96,13 @@
       </div>
       -->
       <button type="button" class="about" on:click={() => dispatch('openTutorial')}>
-        <img src="./compass.png" width="30px" class="white-icon tutorial-icon" alt="" />
+        <!-- Studentenpetje; neemt de witte tekstkleur van de knop over -->
+        <svg class="tutorial-icon" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+          <polygon points="12,3 23,8.5 12,14 1,8.5" />
+          <path d="M5.5 12.1 L12 15.4 L18.5 12.1 V16.3 C18.5 18.2 15.6 19.8 12 19.8 C8.4 19.8 5.5 18.2 5.5 16.3 Z" />
+          <line x1="20.6" y1="9.3" x2="20.6" y2="15.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+          <circle cx="20.6" cy="16" r="1.2" />
+        </svg>
         <span class="download-and-about-text">Tutorial</span>
       </button>
       <a
@@ -180,10 +186,6 @@
     width: 100%;
     height: 65%;
     z-index: -1000;
-  }
-
-  .white-icon {
-    filter: brightness(0) invert(1);
   }
 
 </style>

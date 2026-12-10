@@ -36,7 +36,7 @@
       id: "welcome",
       title: "Welkom bij het Buurtdashboard",
       description:
-        "Deze tutorial legt uit hoe je het dashboard kunt gebruiken en wat je ziet. Je kunt de tutorial altijd opnieuw starten via het kompas-icoon linksboven.",
+        "Deze tutorial legt uit hoe je het dashboard kunt gebruiken en wat je ziet. Je kunt de tutorial altijd opnieuw starten via het studentenpetje linksboven.",
       target: ".tutorial-icon",
       position: "center",
     },
@@ -162,7 +162,7 @@
     {
       id: "done",
       title: "Klaar!",
-      description: "Je kent nu de basis van het dashboard. Klik op het kompas-icoon linksboven om deze tutorial opnieuw te bekijken.",
+      description: "Je kent nu de basis van het dashboard. Klik op het studentenpetje linksboven om deze tutorial opnieuw te bekijken.",
       target: null,
       position: "center",
     },
