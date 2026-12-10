@@ -45,12 +45,18 @@ Tests located in `/tests/`
 ## Data Management
 
 ### Current Dataset
-- **Version**: `20261207` (December 2026)
-  - Ten opzichte van 20260922 alleen `ses_woa`, `broze_gezondheid`, `sterk_eenzaam`
-    en `percentage_huurwoningen` gewijzigd: lege buurten gevuld (o.a. heel Amsterdam)
-    en verschoven buurtwaarden in o.a. Gemert-Bakel, Druten en Leiderdorp hersteld
-- **CSV**: `Buurt2024BuurtdashboardDataset20261207.csv.gz`
-- **Per gemeente**: `csvdata/per-gemeente-20261207/<gemeentecode>.csv.gz` (342 bestanden)
+- **Version**: `20261209` (December 2026)
+  - Getallen identiek aan 20261207. Wel 20 ongebruikte kolommen geschrapt (257 -> 237),
+    waaronder `Wijktype` (de app leest nu `def_wijkty`, zie `districtTypeAbbreviation`
+    in `stores.js`) en `Oppervlakte_Water_VSK_m2`
+  - **Aangeleverd met komma-decimalen**; voor upload omgezet met
+    `scripts/comma-decimals-to-point.js`. Tekstvelden hebben nu echte komma's
+    ("Klavergriend, Klippriend…", AHN-jaren "2010, 2009"); eerder stonden daar punten
+  - 20261207 t.o.v. 20260922: `ses_woa`, `broze_gezondheid`, `sterk_eenzaam` en
+    `percentage_huurwoningen` aangevuld/hersteld (o.a. heel Amsterdam)
+- **CSV**: `Buurt2024BuurtdashboardDataset20261209.csv.gz`
+- **Data download**: `data-download/Downloadbuurtdashboard_20261209.xlsx`
+- **Per gemeente**: `csvdata/per-gemeente-20261209/<gemeentecode>.csv.gz` (342 bestanden)
   - Dit is wat de app daadwerkelijk laadt; de landelijke CSV is alleen nog bron
   - Zie "Data laadt per gemeente" hieronder
 - **Config Portal**: Single source of truth for data URLs and indicator configs
@@ -61,7 +67,11 @@ Tests located in `/tests/`
   - **Dev mode**: Use `VITE_CONFIG_MODE=dev npm run dev` to test unpublished changes
 
 ### Updating Data
+0. **Controleer het decimaalteken.** Staan er komma's in getallen (`0,1737`), zet ze dan
+   eerst om: `node scripts/comma-decimals-to-point.js <aangeleverd.csv> generated/<naam>.csv`.
+   Check ook of er kolommen verdwenen zijn die de code of het portal nog gebruikt
 1. Upload new data files to the bucket (Hetzner, `S3_BASE_URL` in `datasets.js`)
+   - CSV (gz) in `csvdata/`, Excel-download in `data-download/`, naast de oude bestanden
 2. Update URLs in **Config Portal** (https://buurtdashboard-config.cas-platform.nl)
    - CSV Data URL in `dashboard_configs` table
    - Data Download URL
@@ -110,7 +120,7 @@ indicatorwaarden. Gebruik `nederlandAggregates`.
 
 ### ⚠️ Minimumaantal panden - hardcoded, NIET in het Config Portal
 
-Sinds 8 december 2026 (dataset 20261207) toont **"Waterdiepte bij extreme regen >20cm"**
+Sinds 8 december 2026 (dataset 20261207) toont **"Waterdiepte bij korte extreme regen >20cm"**
 (`perc_meerdan20cm_excl_onbekend`) **geen data** voor buurten met **minder dan 10 panden**
 in `Aantal_panden_min_Onbekend`, en ook als die telling leeg is. Een percentage van een
 handvol panden is geen betrouwbaar buurtcijfer. Het gaat om 526 buurten.
@@ -179,6 +189,11 @@ Configured for **Vercel** deployment with `@sveltejs/adapter-vercel`.
 - **Scheidingsteken moet `;` zijn en het decimaalteken een punt.** De app
   normaliseert geen komma's: `parseFloat("39,41")` wordt 39 en `+"39,41"` wordt NaN.
   Een komma-CSV laadt zonder foutmelding en toont stilletjes verkeerde waarden.
+  Omzetten: `scripts/comma-decimals-to-point.js`
+- **Nederland-cijfer leeg of ontbreekt na een titelwijziging in het portal?**
+  `nederland-aggregates.json` is op indicatortitel gesleuteld. Draai na elke
+  titelwijziging `VITE_CONFIG_MODE=dev npm run precalculate-nederland` (de console
+  toont dan "Geen voorberekende Nederland-waarde voor …")
 - Is er een nieuwe CSV? Draai ook `scripts/split-csv-per-gemeente.js` - zonder die
   splitsing vindt de app geen waarden
 - Waterdiepte >20cm leeg in een buurt met weinig panden? Dat is bewust: zie

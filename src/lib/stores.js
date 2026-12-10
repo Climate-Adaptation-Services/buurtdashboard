@@ -22,7 +22,11 @@ export const neighbourhoodCodeAbbreviation = readable('buurtcode2024')
 export const municipalityCodeAbbreviation = readable('gemeentecode')
 export const neighbourhoodNameAbbreviation = readable('buurtnaam')
 export const municipalityNameAbbreviation = readable('gemeentenaam')
-export const districtTypeAbbreviation = readable('Wijktype')
+// Kolom met het wijktype. Was 'Wijktype'; die kolom is vanaf dataset 20261209
+// geschrapt. def_wijkty bevat dezelfde waarden (identiek in alle 9.662 buurten waar
+// Wijktype gevuld was) en is daarnaast in 472 extra buurten gevuld, vooral
+// Bedrijven, Villa en Groen in landelijke gemeenten.
+export const districtTypeAbbreviation = readable('def_wijkty')
 
 export const indicatorsSelection = writable([])
 export const alleIndicatoren = writable([])

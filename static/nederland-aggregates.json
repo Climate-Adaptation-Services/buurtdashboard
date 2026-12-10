@@ -1,6 +1,6 @@
 {
-  "version": "20261207",
-  "generatedAt": "2026-12-09T14:17:13.855Z",
+  "version": "20261209",
+  "generatedAt": "2026-12-10T08:34:06.399Z",
   "aggregates": {
     "Gevoelstemperatuur": {
       "AHN2": {
@@ -342,6 +342,7 @@
       "Openbaar": 37.02613188543284,
       "Niet openbaar": 49.07955715215757
     },
+    "Groen per inwoner": 124.2244537,
     "Waterdiepte rond panden bij korte extreme regen": {
       "0-2cm": 63.742577262693366,
       "2-10cm": 20.419587472406224,
@@ -351,7 +352,6 @@
       "30+cm": 3.5977483443708524,
       "onbekend": 4.060155905077259
     },
-    "Groen per inwoner": 124.2244537,
     "Waterdiepte bij korte extreme regen >20cm": 2.6,
     "Bouwblokken met weinig schaduw": 29.82005141,
     "Schaduw op gebouwen": {

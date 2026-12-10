@@ -3,7 +3,7 @@
 // This file is imported by both the client app AND Node.js scripts (precalculate-nederland.js)
 
 // Current dataset version
-export const DATASET_VERSION = '20261207';
+export const DATASET_VERSION = '20261209';
 
 // Config Portal base URL. Eigen domein i.p.v. *.vercel.app: overheidsnetwerken
 // (o.a. het ministerie van I&W) blokkeren vercel.app, waardoor de config-fetch
@@ -36,7 +36,7 @@ export const MUNICIPALITY_JSON_URL = `${S3_BASE_URL}/buurtdashboard-KEA/geojsond
 // Buurtgegevens per gemeente, gegenereerd met scripts/split-csv-per-gemeente.js.
 // Het dashboard toont één gemeente tegelijk; de landelijke CSV in één keer inladen
 // kostte ruim 220 MB geheugen en liet iOS Safari het tabblad afschieten.
-export const PER_MUNICIPALITY_CSV_BASE = `${S3_BASE_URL}/buurtdashboard-KEA/csvdata/per-gemeente-20261207`;
+export const PER_MUNICIPALITY_CSV_BASE = `${S3_BASE_URL}/buurtdashboard-KEA/csvdata/per-gemeente-20261209`;
 
 export const buildMunicipalityCsvUrl = (municipalityCode) =>
   `${PER_MUNICIPALITY_CSV_BASE}/${municipalityCode}.csv.gz`;
