@@ -47,5 +47,8 @@
     "svelte-simple-modal": "^1.6.2",
     "topojson-client": "^3.1.0",
     "topojson-simplify": "^3.0.3"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
   }
 }
