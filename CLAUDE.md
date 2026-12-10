@@ -123,7 +123,7 @@ indicatorwaarden. Gebruik `nederlandAggregates`.
 
 ### ⚠️ Minimumaantal panden - hardcoded, NIET in het Config Portal
 
-Sinds 8 december 2026 (dataset 20261207) toont **"Waterdiepte bij korte extreme regen >20cm"**
+Sinds 8 december 2026 (dataset 20261207) toont **"Waterdiepte rond panden bij korte extreme regen >20cm"**
 (`perc_meerdan20cm_excl_onbekend`) **geen data** voor buurten met **minder dan 10 panden**
 in `Aantal_panden_min_Onbekend`, en ook als die telling leeg is. Een percentage van een
 handvol panden is geen betrouwbaar buurtcijfer. Het gaat om 526 buurten.
