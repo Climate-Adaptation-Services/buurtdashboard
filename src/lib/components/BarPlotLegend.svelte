@@ -1,5 +1,13 @@
 <script>
-  import { t } from "$lib/i18n/translate"
+  import { isIndicator } from "$lib/utils/indicatorColumns.js"
+
+  // Bij deze indicatoren staat "No data" nooit in de legenda. Waterdiepte rond
+  // panden heeft een eigen klasse "onbekend"; "No data" ernaast is dubbel.
+  /** @param {{ attribute?: string } | null | undefined} indicator */
+  const alwaysHidesNoData = (indicator) =>
+    isIndicator(indicator, "gevoelstemperatuur") ||
+    isIndicator(indicator, "maximaleOverstromingsdiepte") ||
+    isIndicator(indicator, "waterdiepteRondPanden")
 
   export let indicatorValueColorscale
   export let graphWidth
@@ -20,7 +28,7 @@
   // Determine if a class should be shown in the legend (reactive version)
   $: visibleClasses = klasseNamen.filter(klasse => {
     // Always hide "No data" for specific indicators (legacy behavior)
-    if (["Waterdiepte bij hevige bui", t("Gevoelstemperatuur"), "Maximale overstromingsdiepte"].includes(indicator?.title) && klasse === "No data") {
+    if (alwaysHidesNoData(indicator) && klasse === "No data") {
       return false
     }
     // Hide "No data" class if it has 0% in all regions

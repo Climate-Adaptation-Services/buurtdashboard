@@ -17,6 +17,8 @@ export const english = {
   "Kaart_vergroten": "Enlarge map",
   "geen_wijktype": "No district type",
   "Geen_data": "No data",
+  "Geen": "None",
+  "Logaritmische_schaal": "Note: logarithmic scale",
   "no_slow_traffic_route": "No slow traffic route",
   "no_ahn5_data": "No AHN5 data",
   "no_bebouwde_kom": "No built-up area",

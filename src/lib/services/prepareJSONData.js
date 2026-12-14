@@ -266,14 +266,9 @@ export async function prepareJSONData(JSONdata, CSVdata, options = {}) {
         neighbourhood.properties['BEV_DICHTH'] = null;
       }
 
-      // Special case for Waterdiepte bij hevige bui - convert decimals to percentages
-      // Column names changed from mm to cm
-      ['perc5_10cm', 'perc10_15cm', 'perc15_20cm', 'perc20_30cm', 'perc30cmME', 'percNODATA'].forEach(attribute => {
-        if (neighbourhood.properties[attribute] !== null && neighbourhood.properties[attribute] !== undefined) {
-          neighbourhood.properties[attribute] *= 100;
-        }
-      });
-
+      // (Hier stond een x100 voor de kolommen van "Waterdiepte bij hevige bui",
+      // perc5_10cm t/m percNODATA. Die kolommen bestaan niet meer; de opvolger met
+      // perc_*-kolommen staat al in 0-100, zie calcPercentagesForEveryClass.js.)
 
       return neighbourhood;
     });

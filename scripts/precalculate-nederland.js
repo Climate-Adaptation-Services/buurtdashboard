@@ -32,7 +32,9 @@ const NO_DATA_VALUES = [-9999, -9995, -9991, -99997];
 // overstromen. Met alle buurten als noemer wordt dat 51,8%.
 // Zet een indicator hier alleen in als leeg aantoonbaar 0 betekent; bij de meeste
 // indicatoren is leeg wel degelijk 'onbekend' en zou dit het cijfer omlaag trekken.
-const EMPTY_MEANS_ZERO = ['Maximale overstromingsdiepte'];
+// Sleutels uit src/lib/utils/indicatorColumns.js: herkend op kolom, niet op titel,
+// zodat een hernoeming in het portal de regel niet stil uitschakelt.
+const EMPTY_MEANS_ZERO = ['maximaleOverstromingsdiepte'];
 
 // Helper to check if a value is valid (not null, undefined, NaN, or a "no data" marker)
 function isValidValue(value) {
@@ -51,6 +53,7 @@ function readValue(feature, column) {
 }
 
 import { MINIMUM_COUNT_RULES, isBelowMinimumCount } from '../src/lib/utils/minimumCountRules.js';
+import { isIndicator } from '../src/lib/utils/indicatorColumns.js';
 
 // Import from datasets.js (single source of truth)
 import {
@@ -345,7 +348,7 @@ function calculateNederlandAggregate(indicator, jsonData, year = null, bebOption
     const result = {};
     let restClassName = null; // Track if there's a _REST_ class to calculate
     // Lege cel = 0%: deel door alle buurten, niet alleen door de gevulde rijen
-    const emptyMeansZero = EMPTY_MEANS_ZERO.includes(indicator.title);
+    const emptyMeansZero = EMPTY_MEANS_ZERO.some(key => isIndicator(indicator, key));
 
     Object.keys(indicator.classes).forEach(className => {
       const classColumnName = indicator.classes[className];
@@ -387,8 +390,8 @@ function calculateNederlandAggregate(indicator, jsonData, year = null, bebOption
     // The CSV stores values as decimals (0.10667 = 10.667%), but client expects percentages
     // 'Waterdiepte bij hevige bui' bestaat niet meer; de nieuwe perc_*cm-kolommen
     // staan al in 0-100 en hoeven geen conversie
-    const indicatorsNeedingConversion = ['Gevoelstemperatuur'];
-    if (indicatorsNeedingConversion.includes(indicator.title)) {
+    const indicatorsNeedingConversion = ['gevoelstemperatuur']; // sleutels uit indicatorColumns.js
+    if (indicatorsNeedingConversion.some(key => isIndicator(indicator, key))) {
       Object.keys(result).forEach(className => {
         if (result[className] !== null && result[className] !== undefined) {
           result[className] = result[className] * 100;

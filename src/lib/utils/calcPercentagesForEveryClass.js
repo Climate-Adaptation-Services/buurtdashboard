@@ -1,9 +1,9 @@
 import { getClassByIndicatorValue } from "./getClassByIndicatorValue.js";
-import { t } from "$lib/i18n/translate.js"
 import { getIndicatorAttribute } from "./getIndicatorAttribute.js";
 import { getNumericalValue, getRawValue, isValidValue } from "./valueRetrieval.js";
 import { getIndicatorStore } from "$lib/stores";
 import { getPropertyWithAHNFallback } from "./resolveAHNColumnName.js";
+import { isIndicator } from "./indicatorColumns.js";
 
 export function calcPercentagesForEveryClassMultiIndicator(indicator, data, regio) {
   // Check if data exists
@@ -73,7 +73,7 @@ export function calcPercentagesForEveryClassMultiIndicator(indicator, data, regi
       }
     });
     if (noData) {
-      if (indicator.title !== t('Gevoelstemperatuur') && indicator.title !== 'Maximale overstromingsdiepte') {
+      if (!isIndicator(indicator, "gevoelstemperatuur") && !isIndicator(indicator, "maximaleOverstromingsdiepte")) {
         // Add 100% to remainder class for neighborhoods without any valid data
         if (remainderClassName) {
           const remainderClass = totalSumPerClass.find(kl => kl.className === remainderClassName)

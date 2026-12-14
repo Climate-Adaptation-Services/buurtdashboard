@@ -17,6 +17,8 @@ export const nederlands = {
   "Kaart_vergroten": "Kaart vergroten",
   "geen_wijktype": "Geen wijktype",
   "Geen_data": "Geen data",
+  "Geen": "Geen",
+  "Logaritmische_schaal": "Let op logaritmische schaal",
   "no_slow_traffic_route": "Geen langzaamverkeerroute",
   "no_ahn5_data": "Geen AHN5 data",
   "no_bebouwde_kom": "Geen bebouwde kom",

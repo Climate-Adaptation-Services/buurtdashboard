@@ -9,6 +9,7 @@ import { getMostCommonClass } from '$lib/utils/getMostCommonClass.js';
 import center from '@turf/center'
 import { t } from '$lib/i18n/translate.js';
 import { getIndicatorAttribute } from '$lib/utils/getIndicatorAttribute.js';
+import { isIndicator } from '$lib/utils/indicatorColumns.js';
 
 // MIGRATED: Import centralized value retrieval system
 import {
@@ -199,8 +200,8 @@ export function mouseOver(e, feature, indicator, mapType, indicatorValueColorsca
         tooltipValue = getCategoricalValue(feature, indicator)
 
         // Handle special case for flood depth indicator
-        if (indicator.title === 'Maximale overstromingsdiepte' && tooltipValue === 'No data') {
-          tooltipValue = 'Geen'
+        if (isIndicator(indicator, 'maximaleOverstromingsdiepte') && tooltipValue === 'No data') {
+          tooltipValue = t('Geen')
         }
 
         // Translate specific no-data reasons using centralized check

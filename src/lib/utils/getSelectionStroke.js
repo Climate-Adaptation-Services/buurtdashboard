@@ -1,3 +1,5 @@
+import { isIndicator } from "./indicatorColumns.js"
+
 // Standaard randkleur voor de geselecteerde buurt, in kaart en beeswarm
 const DEFAULT_SELECTION_STROKE = "#E1575A"
 
@@ -8,17 +10,12 @@ const DEFAULT_SELECTION_STROKE = "#E1575A"
 // niet meetelt.
 const WATERDIEPTE_SELECTION_STROKE = "#1D44B8"
 
-// Herkend op kolomnaam, niet op titel. De titel is in het Config Portal al twee
-// keer hernoemd ("Waterdiepte bij extreme regen" -> "... bij korte extreme regen"
-// -> "Waterdiepte rond panden bij korte extreme regen >20cm"), en de check op de
-// titel viel daarbij stil terug op rood. Zelfde aanpak als minimumCountRules.js.
-const BLUE_SELECTION_COLUMNS = new Set(["perc_meerdan20cm_excl_onbekend"])
-
 /**
  * Randkleur voor de geselecteerde buurt. Alleen de numerieke waterdiepte-indicator
  * met het rode palet wijkt af; alle andere houden de standaard rode kleur.
+ * Herkend op kolom, niet op titel: zie indicatorColumns.js.
  */
 export function getSelectionStroke(indicator) {
-  const usesBlue = indicator?.numerical === true && BLUE_SELECTION_COLUMNS.has(indicator?.attribute)
+  const usesBlue = indicator?.numerical === true && isIndicator(indicator, "waterdiepteMeerDan20cm")
   return usesBlue ? WATERDIEPTE_SELECTION_STROKE : DEFAULT_SELECTION_STROKE
 }

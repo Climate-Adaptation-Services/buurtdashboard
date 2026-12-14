@@ -1,6 +1,7 @@
 import { extent } from "d3";
 import { getIndicatorAttribute } from "./getIndicatorAttribute";
 import { getRawValue } from "./valueRetrieval";
+import { isIndicator } from "./indicatorColumns.js";
 
 /**
  * Calculate the extent values for the current indicator and AHN version
@@ -29,7 +30,7 @@ export function getGlobalExtent(indicator, neighbourhoodFeatures, isDifferenceMo
   });
 
   // Handle special case for logarithmic scale
-  if (indicator.title === "Groen per inwoner") {
+  if (isIndicator(indicator, "groenPerInwoner")) {
     const validPositiveData = validData.filter(d => {
       const value = getRawValue(d, indicator);
       return value > 0;

@@ -9,6 +9,8 @@
   import { getIndicatorAttribute } from "$lib/utils/getIndicatorAttribute"
   import { getGlobalExtent } from "$lib/utils/getGlobalExtent"
   import { getSelectionStroke } from "$lib/utils/getSelectionStroke"
+  import { isIndicator } from "$lib/utils/indicatorColumns.js"
+  import { t } from "$lib/i18n/translate.js"
 
 
   // MIGRATED: Import centralized value retrieval system
@@ -42,7 +44,7 @@
       })
 
       // Special case for "Groen per inwoner" - filter out zero and negative values
-      if (indicator.title === "Groen per inwoner") {
+      if (isIndicator(indicator, "groenPerInwoner")) {
         baseFilteredData = baseFilteredData.filter((d) => {
           const numericalValue = getNumericalValue(d, indicator)
           return numericalValue !== null && numericalValue > 0
@@ -122,7 +124,7 @@
   $: xDomain = differenceValues ? [Math.min(xScaleExtent[0], 0), Math.max(xScaleExtent[1], 0)] : globalExtent
 
   $: xScaleBeeswarm =
-    indicator.title !== "Groen per inwoner"
+    !isIndicator(indicator, "groenPerInwoner")
       ? scaleLinear()
           .domain(xDomain)
           .range([0, graphWidth - margin.left - margin.right])
@@ -348,9 +350,9 @@
 </script>
 
 <XAxis xScale={xScaleBeeswarm} height={indicatorHeight} {margin} {indicator} />
-{#if indicator.title === "Groen per inwoner"}
+{#if isIndicator(indicator, "groenPerInwoner")}
   {#if graphWidth > 0}
-    <text x={graphWidth / 2} y={indicatorHeight - margin.bottom - 5} text-anchor="middle" font-size="13">Let op logaritmische schaal</text>
+    <text x={graphWidth / 2} y={indicatorHeight - margin.bottom - 5} text-anchor="middle" font-size="13">{t("Logaritmische_schaal")}</text>
   {/if}
 {/if}
 
