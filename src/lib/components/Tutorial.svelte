@@ -12,8 +12,11 @@
     neighbourhoodsInMunicipalityJSONData,
     neighbourhoodCodeAbbreviation,
     forceMapZoom,
+    lang,
   } from "$lib/stores"
   import { get } from "svelte/store"
+  import { t } from "$lib/i18n/translate.js"
+  import indicatorTranslations from "$lib/i18n/indicator-translations.json"
 
   const dispatch = createEventDispatcher()
 
@@ -30,145 +33,234 @@
   let viewportWidth = 1920 // Default, will be updated
   let viewportHeight = 1080 // Default, will be updated
 
-  // Tutorial steps - visual guide only (no actions)
+  // Tutorial steps - visual guide only (no actions). De teksten staan per taal in
+  // stepTexts hieronder, op id; de selectors gebruiken de Nederlandse titel
+  // (data-indicator-title is taalonafhankelijk).
   const tutorialSteps = [
-    {
-      id: "welcome",
-      title: "Welkom bij het Buurtdashboard",
-      description:
-        "Deze tutorial legt uit hoe je het dashboard kunt gebruiken en wat je ziet. Je kunt de tutorial altijd opnieuw starten via het studentenpetje linksboven.",
-      target: ".tutorial-icon",
-      position: "center",
-    },
-    {
-      id: "top-icons",
-      title: "Snelkoppelingen",
-      description: "Linksboven vind je drie handige knoppen: 'Intro dashboard' voor achtergrondinformatie, 'Tutorial' om deze rondleiding te herstarten, en 'Download data' om de volledige dataset te downloaden.",
-      target: ".top-icons",
-      position: "right",
-    },
-    {
-      id: "map",
-      title: "Interactieve kaart",
-      description: "Klik op een gemeente om in te zoomen. Daarna kun je een buurt selecteren om gedetailleerde informatie te zien.",
-      target: ".map",
-      position: "right",
-    },
-    {
-      id: "demo-select",
-      title: "Voorbeeld: Utrecht",
-      description: "We selecteren nu Utrecht als voorbeeld om de indicatoren te bekijken.",
-      target: ".map",
-      position: "right",
-    },
-    {
-      id: "control-panel",
-      title: "Zoeken en filteren",
-      description: "Zoek naar een gemeente of buurt, of filter indicatoren op categorie.",
-      target: ".control-panel",
-      position: "right",
-    },
+    { id: "welcome", target: ".tutorial-icon", position: "center" },
+    { id: "top-icons", target: ".top-icons", position: "right" },
+    { id: "map", target: ".map", position: "right" },
+    { id: "demo-select", target: ".map", position: "right" },
+    { id: "control-panel", target: ".control-panel", position: "right" },
     {
       id: "demo-buurt",
-      title: "Voorbeeld: buurt selecteren",
-      description: "We selecteren nu een buurt om de buurtspecifieke data te bekijken.",
       target: ".control-panel .svelte-select",
       targetIndex: 1, // Second svelte-select (buurt, not gemeente)
       position: "right",
     },
-    {
-      id: "demo-indicators",
-      title: "Voorbeeld: indicatoren selecteren",
-      description: "We selecteren nu Boomkroonbedekking en Gevoelstemperatuur als voorbeeld indicatoren.",
-      target: ".control-panel .input-container",
-      position: "right",
-    },
-    {
-      id: "numerical-indicator",
-      title: "Numerieke indicator: Boomkroonbedekking",
-      description:
-        "Dit is een numerieke indicator. In de grafiek zie je hoe deze buurt scoort ten opzichte van andere buurten in de gemeente, heel Nederland en vergelijkbare wijktypes.",
-      target: '[data-indicator-title="Boomkroonbedekking"]',
-      position: "left",
-    },
-    {
-      id: "info-icon",
-      title: "Info icoon",
-      description: 'Klik op het "i" icoon rechtsboven in een indicator voor een korte beschrijving van de indicator.',
-      target: '[data-indicator-title="Boomkroonbedekking"] .question-mark',
-      position: "left",
-    },
-    {
-      id: "more-info-link",
-      title: "Meer informatie",
-      description: 'Klik op "Meer info" rechtsonder om naar de bronpagina van de indicator te gaan voor uitgebreide informatie.',
-      target: '[data-indicator-title="Boomkroonbedekking"] .info-link',
-      position: "left",
-    },
-    {
-      id: "indicator-stats",
-      title: "Statistieken vergelijken",
-      description: "Vergelijk waarden voor Nederland, gemeente, buurt en wijktype. De gekleurde balk toont waar de waarde valt binnen de schaal.",
-      target: '[data-indicator-title="Boomkroonbedekking"] .indicator-overview',
-      position: "left",
-    },
-    {
-      id: "median-explanation",
-      title: "Mediaan",
-      description:
-        "De getoonde waarden zijn medianen: de middelste waarde van alle buurten. Elke buurt telt even zwaar mee, ongeacht grootte of inwoneraantal.",
-      target: '[data-indicator-title="Boomkroonbedekking"] .indicator-overview',
-      position: "left",
-    },
-    {
-      id: "beeswarm-plot",
-      title: "Verdeling van buurten",
-      description:
-        "Elke stip is een buurt. De stippen zijn gegroepeerd langs de schaal zodat je snel kunt zien hoe de geselecteerde buurt zich verhoudt tot andere buurten.",
-      target: '[data-indicator-title="Boomkroonbedekking"] .indicator-graph',
-      position: "left",
-    },
-    {
-      id: "categorical-indicator",
-      title: "Samengestelde indicator: Gevoelstemperatuur",
-      description:
-        "De balkjes geven de verdeling van de gevoelstemperatuur in de buurt: hoeveel procent van het oppervlak valt in elke temperatuurklasse.",
-      target: '[data-indicator-title="Gevoelstemperatuur"]',
-      position: "left",
-    },
-    {
-      id: "bar-chart",
-      title: "Staafdiagram",
-      description:
-        "Het staafdiagram toont de verdeling over de klassen. Hoe langer de balk, hoe groter het aandeel. De kleuren corresponderen met de legenda.",
-      target: '[data-indicator-title="Gevoelstemperatuur"] .indicator-graph',
-      position: "left",
-    },
-    {
-      id: "year-switch",
-      title: "Jaar selectie",
-      description:
-        "Sommige indicatoren hebben data voor meerdere jaren. Gebruik de dropdown om een ander jaar te selecteren of om jaren met elkaar te vergelijken.",
-      target: '[data-indicator-title="Boomkroonbedekking"] .year-switch-dropdowns',
-      position: "left",
-    },
-    {
-      id: "indicator-map",
-      title: "Indicatorkaart",
-      description: "Een kaartje dat de geselecteerde indicator visualiseert voor alle buurten in de gemeente.",
-      target: '[data-indicator-title="Boomkroonbedekking"] .indicator-map',
-      position: "left",
-    },
-    {
-      id: "done",
-      title: "Klaar!",
-      description: "Je kent nu de basis van het dashboard. Klik op het studentenpetje linksboven om deze tutorial opnieuw te bekijken.",
-      target: null,
-      position: "center",
-    },
+    { id: "demo-indicators", target: ".control-panel .input-container", position: "right" },
+    { id: "numerical-indicator", target: '[data-indicator-title="Boomkroonbedekking"]', position: "left" },
+    { id: "info-icon", target: '[data-indicator-title="Boomkroonbedekking"] .question-mark', position: "left" },
+    { id: "more-info-link", target: '[data-indicator-title="Boomkroonbedekking"] .info-link', position: "left" },
+    { id: "indicator-stats", target: '[data-indicator-title="Boomkroonbedekking"] .indicator-overview', position: "left" },
+    { id: "median-explanation", target: '[data-indicator-title="Boomkroonbedekking"] .indicator-overview', position: "left" },
+    { id: "beeswarm-plot", target: '[data-indicator-title="Boomkroonbedekking"] .indicator-graph', position: "left" },
+    { id: "categorical-indicator", target: '[data-indicator-title="Gevoelstemperatuur"]', position: "left" },
+    { id: "bar-chart", target: '[data-indicator-title="Gevoelstemperatuur"] .indicator-graph', position: "left" },
+    { id: "year-switch", target: '[data-indicator-title="Boomkroonbedekking"] .year-switch-dropdowns', position: "left" },
+    { id: "indicator-map", target: '[data-indicator-title="Boomkroonbedekking"] .indicator-map', position: "left" },
+    { id: "done", target: null, position: "center" },
   ]
 
+  // Indicatornaam zoals de interface hem toont: dezelfde opzoeking als in
+  // setupIndicators.js (Engelse titel als die bestaat, anders de Nederlandse).
+  /** @type {Record<string, { title?: string }>} */
+  const englishIndicators = indicatorTranslations.translations
+
+  /** @param {string} dutchTitle @param {string} language */
+  const indicatorName = (dutchTitle, language) =>
+    (language === "en" && englishIndicators[dutchTitle]?.title) || dutchTitle
+
+  /**
+   * @param {string} language
+   * @returns {Record<string, { title: string, description: string }>}
+   */
+  function stepTexts(language) {
+    const tree = indicatorName("Boomkroonbedekking", language)
+    const heat = indicatorName("Gevoelstemperatuur", language)
+    if (language === "en") {
+      return {
+        welcome: {
+          title: "Welcome to the Neighbourhood Dashboard",
+          description:
+            "This tutorial explains how to use the dashboard and what you see. You can restart it at any time with the graduation cap icon in the top left.",
+        },
+        "top-icons": {
+          title: "Shortcuts",
+          description:
+            "In the top left you'll find three buttons: 'Intro dashboard' for background information, 'Tutorial' to restart this tour, and 'Download data' to download the full dataset.",
+        },
+        map: {
+          title: "Interactive map",
+          description: "Click a municipality to zoom in. You can then select a neighbourhood to see detailed information.",
+        },
+        "demo-select": {
+          title: "Example: Utrecht",
+          description: "We'll now select Utrecht as an example to look at the indicators.",
+        },
+        "control-panel": {
+          title: "Search and filter",
+          description: "Search for a municipality or neighbourhood, or filter indicators by category.",
+        },
+        "demo-buurt": {
+          title: "Example: selecting a neighbourhood",
+          description: "We'll now select a neighbourhood to view its data.",
+        },
+        "demo-indicators": {
+          title: "Example: selecting indicators",
+          description: `We'll now select ${tree} and ${heat} as example indicators.`,
+        },
+        "numerical-indicator": {
+          title: `Numerical indicator: ${tree}`,
+          description:
+            "This is a numerical indicator. The chart shows how this neighbourhood scores compared with other neighbourhoods in the municipality, the Netherlands as a whole and similar district types.",
+        },
+        "info-icon": {
+          title: "Info icon",
+          description: 'Click the "i" icon at the top right of an indicator for a short description of the indicator.',
+        },
+        "more-info-link": {
+          title: "More information",
+          description: `Click "${t("Meer_info")}" at the bottom right to go to the indicator's source page for detailed information.`,
+        },
+        "indicator-stats": {
+          title: "Comparing statistics",
+          description:
+            "Compare values for the Netherlands, the municipality, the neighbourhood and the district type. The coloured bar shows where the value falls on the scale.",
+        },
+        "median-explanation": {
+          title: "Median",
+          description:
+            "The values shown are medians: the middle value of all neighbourhoods. Every neighbourhood counts equally, regardless of its size or population.",
+        },
+        "beeswarm-plot": {
+          title: "Distribution of neighbourhoods",
+          description:
+            "Each dot is a neighbourhood. The dots are grouped along the scale, so you can quickly see how the selected neighbourhood compares with the others.",
+        },
+        "categorical-indicator": {
+          title: `Composite indicator: ${heat}`,
+          description:
+            "The bars show the distribution of the perceived temperature in the neighbourhood: what percentage of the area falls into each temperature class.",
+        },
+        "bar-chart": {
+          title: "Bar chart",
+          description:
+            "The bar chart shows the distribution across the classes. The longer the bar, the larger the share. The colours match the legend.",
+        },
+        "year-switch": {
+          title: "Year selection",
+          description:
+            "Some indicators have data for several years. Use the dropdown to select another year or to compare years with each other.",
+        },
+        "indicator-map": {
+          title: "Indicator map",
+          description: "A small map showing the selected indicator for all neighbourhoods in the municipality.",
+        },
+        done: {
+          title: "Done!",
+          description: "You now know the basics of the dashboard. Click the graduation cap icon in the top left to view this tutorial again.",
+        },
+      }
+    }
+    return {
+      welcome: {
+        title: "Welkom bij het Buurtdashboard",
+        description:
+          "Deze tutorial legt uit hoe je het dashboard kunt gebruiken en wat je ziet. Je kunt de tutorial altijd opnieuw starten via het studentenpetje linksboven.",
+      },
+      "top-icons": {
+        title: "Snelkoppelingen",
+        description:
+          "Linksboven vind je drie handige knoppen: 'Intro dashboard' voor achtergrondinformatie, 'Tutorial' om deze rondleiding te herstarten, en 'Download data' om de volledige dataset te downloaden.",
+      },
+      map: {
+        title: "Interactieve kaart",
+        description: "Klik op een gemeente om in te zoomen. Daarna kun je een buurt selecteren om gedetailleerde informatie te zien.",
+      },
+      "demo-select": {
+        title: "Voorbeeld: Utrecht",
+        description: "We selecteren nu Utrecht als voorbeeld om de indicatoren te bekijken.",
+      },
+      "control-panel": {
+        title: "Zoeken en filteren",
+        description: "Zoek naar een gemeente of buurt, of filter indicatoren op categorie.",
+      },
+      "demo-buurt": {
+        title: "Voorbeeld: buurt selecteren",
+        description: "We selecteren nu een buurt om de buurtspecifieke data te bekijken.",
+      },
+      "demo-indicators": {
+        title: "Voorbeeld: indicatoren selecteren",
+        description: `We selecteren nu ${tree} en ${heat} als voorbeeld indicatoren.`,
+      },
+      "numerical-indicator": {
+        title: `Numerieke indicator: ${tree}`,
+        description:
+          "Dit is een numerieke indicator. In de grafiek zie je hoe deze buurt scoort ten opzichte van andere buurten in de gemeente, heel Nederland en vergelijkbare wijktypes.",
+      },
+      "info-icon": {
+        title: "Info icoon",
+        description: 'Klik op het "i" icoon rechtsboven in een indicator voor een korte beschrijving van de indicator.',
+      },
+      "more-info-link": {
+        title: "Meer informatie",
+        description: 'Klik op "Meer info" rechtsonder om naar de bronpagina van de indicator te gaan voor uitgebreide informatie.',
+      },
+      "indicator-stats": {
+        title: "Statistieken vergelijken",
+        description:
+          "Vergelijk waarden voor Nederland, gemeente, buurt en wijktype. De gekleurde balk toont waar de waarde valt binnen de schaal.",
+      },
+      "median-explanation": {
+        title: "Mediaan",
+        description:
+          "De getoonde waarden zijn medianen: de middelste waarde van alle buurten. Elke buurt telt even zwaar mee, ongeacht grootte of inwoneraantal.",
+      },
+      "beeswarm-plot": {
+        title: "Verdeling van buurten",
+        description:
+          "Elke stip is een buurt. De stippen zijn gegroepeerd langs de schaal zodat je snel kunt zien hoe de geselecteerde buurt zich verhoudt tot andere buurten.",
+      },
+      "categorical-indicator": {
+        title: `Samengestelde indicator: ${heat}`,
+        description:
+          "De balkjes geven de verdeling van de gevoelstemperatuur in de buurt: hoeveel procent van het oppervlak valt in elke temperatuurklasse.",
+      },
+      "bar-chart": {
+        title: "Staafdiagram",
+        description:
+          "Het staafdiagram toont de verdeling over de klassen. Hoe langer de balk, hoe groter het aandeel. De kleuren corresponderen met de legenda.",
+      },
+      "year-switch": {
+        title: "Jaar selectie",
+        description:
+          "Sommige indicatoren hebben data voor meerdere jaren. Gebruik de dropdown om een ander jaar te selecteren of om jaren met elkaar te vergelijken.",
+      },
+      "indicator-map": {
+        title: "Indicatorkaart",
+        description: "Een kaartje dat de geselecteerde indicator visualiseert voor alle buurten in de gemeente.",
+      },
+      done: {
+        title: "Klaar!",
+        description: "Je kent nu de basis van het dashboard. Klik op het studentenpetje linksboven om deze tutorial opnieuw te bekijken.",
+      },
+    }
+  }
+
+  const UI_LABELS = {
+    nl: { close: "Sluiten", previous: "← Vorige", next: "Volgende →", goToStep: "Ga naar stap" },
+    en: { close: "Close", previous: "← Previous", next: "Next →", goToStep: "Go to step" },
+  }
+
+  /** @type {"nl" | "en"} */
+  let language
+  $: language = $lang === "en" ? "en" : "nl"
+  $: texts = stepTexts(language)
+  $: ui = UI_LABELS[language]
+
   $: currentStepData = tutorialSteps[currentStep]
+  $: currentText = texts[currentStepData.id]
   $: totalSteps = tutorialSteps.length
   $: isFirstStep = currentStep === 0
   $: isLastStep = currentStep === totalSteps - 1
@@ -371,8 +463,9 @@
   async function selectIndicators() {
     if (!browser) return
 
-    // Select the two demo indicators
-    indicatorsSelection.set(["Boomkroonbedekking", "Gevoelstemperatuur"])
+    // Select the two demo indicators. De selectie gebruikt de getoonde titel (in het
+    // Engels "Perceived temperature"); de indicatorstore blijft op de Nederlandse titel.
+    indicatorsSelection.set([indicatorName("Boomkroonbedekking", language), indicatorName("Gevoelstemperatuur", language)])
 
     // Set Boomkroonbedekking to AHN4
     const store = getIndicatorStore("Boomkroonbedekking")
@@ -573,30 +666,30 @@
     <!-- svelte-ignore a11y-click-events-have-key-events -->
     <!-- svelte-ignore a11y-no-static-element-interactions -->
     <div class="tutorial-tooltip" style={tooltipStyle} on:click|stopPropagation role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
-      <button class="close-button" on:click={closeTutorial} aria-label="Sluiten"> × </button>
+      <button class="close-button" on:click={closeTutorial} aria-label={ui.close}> × </button>
 
       <div class="step-indicator">
         {currentStep + 1} / {totalSteps}
       </div>
 
-      <h3 class="tutorial-title" id="tutorial-title">{currentStepData.title}</h3>
-      <p class="tutorial-description">{currentStepData.description}</p>
+      <h3 class="tutorial-title" id="tutorial-title">{currentText.title}</h3>
+      <p class="tutorial-description">{currentText.description}</p>
 
       <div class="tutorial-navigation">
         {#if !isFirstStep}
-          <button class="nav-button prev" on:click={prevStep}> ← Vorige </button>
+          <button class="nav-button prev" on:click={prevStep}>{ui.previous}</button>
         {:else}
           <div></div>
         {/if}
 
         <button class="nav-button next" on:click={nextStep}>
-          {isLastStep ? "Sluiten" : "Volgende →"}
+          {isLastStep ? ui.close : ui.next}
         </button>
       </div>
 
       <div class="progress-dots">
         {#each tutorialSteps as _, i}
-          <button class="dot" class:active={i === currentStep} on:click={() => (currentStep = i)} aria-label="Ga naar stap {i + 1}"></button>
+          <button class="dot" class:active={i === currentStep} on:click={() => (currentStep = i)} aria-label="{ui.goToStep} {i + 1}"></button>
         {/each}
       </div>
     </div>
