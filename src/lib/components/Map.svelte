@@ -16,6 +16,7 @@
   import { onMount, tick } from "svelte"
   import { LeafletMapManager } from "$lib/map/LeafletMapManager.js"
   import { sanitizeClassName } from "$lib/utils/sanitizeClassName.js"
+  import { t } from "$lib/i18n/translate.js"
 
   // Leaflet map manager
   let mapManager = new LeafletMapManager()
@@ -217,7 +218,7 @@
       </svg>
       <!-- Transparency control -->
       <div class="transparency-control">
-        <label for="opacity-slider">Transparantie</label>
+        <label for="opacity-slider">{t("Transparantie")}</label>
         <input id="opacity-slider" type="range" min="0.1" max="1" step="0.1" bind:value={shapeOpacity} class="opacity-slider" />
       </div>
     {/if}

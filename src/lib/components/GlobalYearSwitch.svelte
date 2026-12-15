@@ -200,9 +200,9 @@
       style="border: 2px solid {$configStore.mainColor};"
     >
       {#if selectedDifference === "Difference"}
-        <option value="Difference">Vergelijk jaren</option>
+        <option value="Difference">{t("Vergelijk_jaren")}</option>
       {:else}
-        <option value="Difference">Stop vergelijken</option>
+        <option value="Difference">{t("Stop_vergelijken")}</option>
       {/if}
       {#if options && options.length > 0}
         {#each options as option}

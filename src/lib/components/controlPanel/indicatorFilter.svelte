@@ -185,10 +185,12 @@
     prevGebiedsselectieActive = $gebiedsselectieActive
   }
 
-  // Group filtered indicators by category
+  // Group filtered indicators by category. Op dutchCategory: ind.category is in
+  // de Engelse versie vertaald ("Effects") en matchte dan nooit, waardoor zoeken
+  // altijd "geen indicatoren gevonden" gaf.
   $: indicatorsByCategory = categories.map(category => ({
     category,
-    indicators: filteredByGlobalFilters.filter(ind => ind.category === category)
+    indicators: filteredByGlobalFilters.filter(ind => ind.dutchCategory === category)
   }))
 
   // Filter indicators based on search and exclude already selected ones
@@ -384,7 +386,7 @@
     <input
       id="indicator-filter-input"
       type="text"
-      placeholder={$indicatorsSelection.length === 0 ? "Zoek indicatoren..." : ""}
+      placeholder={$indicatorsSelection.length === 0 ? t("Zoek_indicatoren") : ""}
       bind:value={searchText}
       on:input={() => isOpen = true}
       on:click|stopPropagation={() => isOpen = true}
@@ -403,7 +405,7 @@
     >
       {#each filteredCategories as { category, indicators }}
         {#if showCategoryHeaders}
-          <div class="category-header">{category}</div>
+          <div class="category-header">{t(category)}</div>
         {/if}
         {#each indicators as indicator}
           <!-- Knop i.p.v. div: met Enter/spatie te kiezen (WCAG 2.1.1). Geen volledig
@@ -414,7 +416,7 @@
         {/each}
       {/each}
       {#if filteredCategories.length === 0}
-        <div class="no-results">No indicators found</div>
+        <div class="no-results">{t("Geen_indicatoren_gevonden")}</div>
       {/if}
     </div>
   {/if}

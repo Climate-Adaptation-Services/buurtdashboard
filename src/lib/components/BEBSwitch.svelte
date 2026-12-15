@@ -36,8 +36,8 @@
       <svg class="beb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
       </svg>
-      <span class="beb-label">Bebouwde</span>
-      <span class="beb-label">kom</span>
+      <span class="beb-label">{t("Bebouwde_kom_regel1")}</span>
+      <span class="beb-label">{t("Bebouwde_kom_regel2")}</span>
     </button>
     <div class="beb-tooltip">
       <p class="tooltip-text">

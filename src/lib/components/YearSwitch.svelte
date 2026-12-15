@@ -458,7 +458,7 @@
         style="border: 2px solid {$configStore.mainColor};"
         disabled={isDisabled}
       >
-        <option value="Difference">{selectedDifference === "Difference" ? "Vergelijk" : "Stop vergelijken"}</option>
+        <option value="Difference">{selectedDifference === "Difference" ? t("Vergelijk") : t("Stop_vergelijken")}</option>
         {#if options && options.length > 0}
           {#each options as option, index}
             {#if option && option.AHN && (shouldShowInDifferenceDropdown(option.AHN, index) || option.AHN === selectedDifference)}

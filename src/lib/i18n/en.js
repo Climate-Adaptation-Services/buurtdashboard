@@ -2,6 +2,8 @@ export const english = {
   "Uitleg_grafieken": "Explain graphs",
   "Gemeente": "Municipality",
   "Zoek_gemeente": "Search municipality...",
+  "Zoek_indicatoren": "Search indicators...",
+  "Geen_indicatoren_gevonden": "No indicators found",
   "indicatoren": "indicators",
   "multi-indicator-map-explanation":"The colors on this map indicate which class is most prevalent in that area.",
   "Buurt":"Neighbourhood",
@@ -51,5 +53,11 @@ export const english = {
   "Alle_indicatoren": "all indicators",
   "Verwijder": "Remove",
   "Selectie_wissen": "Clear all selected indicators",
-  "Uitleg": "Explanation"
+  "Uitleg": "Explanation",
+  "Stop_vergelijken": "Stop comparing",
+  "Vergelijk_jaren": "Compare years",
+  "Bebouwde_kom_regel1": "Built-up",
+  "Bebouwde_kom_regel2": "area",
+  "Transparantie": "Opacity",
+  "per_buurt": "per neighbourhood"
 }

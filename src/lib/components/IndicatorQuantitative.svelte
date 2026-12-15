@@ -43,7 +43,7 @@
         neighbourhoodsInMunicipalityFeaturesClone={memoizedClonedFeatures}
       />
       {#if graphWidth > 0 && graphHeight > 0}
-        <text class="graph-title" x={graphWidth / 2} y={graphHeight - 18}>{indicatorPlottitle} per buurt</text>
+        <text class="graph-title" x={graphWidth / 2} y={graphHeight - 18}>{indicatorPlottitle} {t("per_buurt")}</text>
       {/if}
     </svg>
   {:else}

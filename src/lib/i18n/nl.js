@@ -2,6 +2,8 @@ export const nederlands = {
   "Uitleg_grafieken": "Uitleg grafieken",
   "Gemeente": "Gemeente",
   "Zoek_gemeente": "Zoek gemeente...",
+  "Zoek_indicatoren": "Zoek indicatoren...",
+  "Geen_indicatoren_gevonden": "Geen indicatoren gevonden",
   "indicatoren": "indicatoren",
   "multi-indicator-map-explanation": "De kleuren in deze kaart geven aan welke klasse in die buurt het meest voorkomt",
   "Buurt": "Buurt",
@@ -49,5 +51,11 @@ export const nederlands = {
   "Alle_indicatoren": "alle indicatoren",
   "Verwijder": "Verwijder",
   "Selectie_wissen": "Alle gekozen indicatoren wissen",
-  "Uitleg": "Uitleg"
+  "Uitleg": "Uitleg",
+  "Stop_vergelijken": "Stop vergelijken",
+  "Vergelijk_jaren": "Vergelijk jaren",
+  "Bebouwde_kom_regel1": "Bebouwde",
+  "Bebouwde_kom_regel2": "kom",
+  "Transparantie": "Transparantie",
+  "per_buurt": "per buurt"
 }

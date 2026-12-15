@@ -53,6 +53,11 @@
     configStore.set(data.dashboardConfig)
   }
 
+  // Taal vóór de eerste render zetten. t() leest de taal niet reactief, dus het
+  // zijpaneel (dat meteen getekend wordt) bleef anders Nederlands in de Engelse versie.
+  // Kan hier veilig: ssr staat uit (+layout.js).
+  setLanguage(data)
+
   let displayedIndicators = []
   let allIndicators = []
   let isInitialized = false
@@ -65,8 +70,7 @@
 
   // Load GeoJSON data client-side after component mounts
   onMount(async () => {
-    // Setup language and AHN selections first
-    setLanguage(data)
+    // Setup AHN selections first (de taal staat al, zie boven)
     setupAHNSelecties(data)
 
     // Setup indicators immediately so UI can be shown
