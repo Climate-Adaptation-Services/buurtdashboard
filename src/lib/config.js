@@ -7,7 +7,7 @@ import {
 } from './datasets';
 
 // Default configuration for the general dashboard
-// Note: English translations are applied client-side from src/lib/i18n/indicator-translations.json
+// Note: English indicator texts come from the Config Portal (columns "Titel EN" etc.)
 // Note: neighbourhoodCSVdataLocation and dataDownloadLocation come from Config Portal
 export const defaultConfig = {
   dashboardTitle: "Buurtdashboard NL",

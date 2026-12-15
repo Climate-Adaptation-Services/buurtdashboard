@@ -13,10 +13,10 @@
     neighbourhoodCodeAbbreviation,
     forceMapZoom,
     lang,
+    alleIndicatoren,
   } from "$lib/stores"
   import { get } from "svelte/store"
   import { t } from "$lib/i18n/translate.js"
-  import indicatorTranslations from "$lib/i18n/indicator-translations.json"
 
   const dispatch = createEventDispatcher()
 
@@ -62,22 +62,23 @@
     { id: "done", target: null, position: "center" },
   ]
 
-  // Indicatornaam zoals de interface hem toont: dezelfde opzoeking als in
-  // setupIndicators.js (Engelse titel als die bestaat, anders de Nederlandse).
-  /** @type {Record<string, { title?: string }>} */
-  const englishIndicators = indicatorTranslations.translations
-
-  /** @param {string} dutchTitle @param {string} language */
-  const indicatorName = (dutchTitle, language) =>
-    (language === "en" && englishIndicators[dutchTitle]?.title) || dutchTitle
+  // Indicatornaam zoals de interface hem toont. setupIndicators.js heeft de titel
+  // al in de gekozen taal gezet (Engels uit het portal, anders Nederlands).
+  /**
+   * @param {string} dutchTitle
+   * @param {Array<{ title: any, dutchTitle?: string }>} indicators
+   */
+  const indicatorName = (dutchTitle, indicators) =>
+    indicators.find((indicator) => indicator.dutchTitle === dutchTitle)?.title || dutchTitle
 
   /**
    * @param {string} language
+   * @param {Array<{ title: any, dutchTitle?: string }>} indicators
    * @returns {Record<string, { title: string, description: string }>}
    */
-  function stepTexts(language) {
-    const tree = indicatorName("Boomkroonbedekking", language)
-    const heat = indicatorName("Gevoelstemperatuur", language)
+  function stepTexts(language, indicators) {
+    const tree = indicatorName("Boomkroonbedekking", indicators)
+    const heat = indicatorName("Gevoelstemperatuur", indicators)
     if (language === "en") {
       return {
         welcome: {
@@ -256,7 +257,7 @@
   /** @type {"nl" | "en"} */
   let language
   $: language = $lang === "en" ? "en" : "nl"
-  $: texts = stepTexts(language)
+  $: texts = stepTexts(language, $alleIndicatoren)
   $: ui = UI_LABELS[language]
 
   $: currentStepData = tutorialSteps[currentStep]
@@ -465,7 +466,9 @@
 
     // Select the two demo indicators. De selectie gebruikt de getoonde titel (in het
     // Engels "Perceived temperature"); de indicatorstore blijft op de Nederlandse titel.
-    indicatorsSelection.set([indicatorName("Boomkroonbedekking", language), indicatorName("Gevoelstemperatuur", language)])
+    /** @type {Array<{ title: any, dutchTitle?: string }>} */
+    const indicators = get(alleIndicatoren)
+    indicatorsSelection.set([indicatorName("Boomkroonbedekking", indicators), indicatorName("Gevoelstemperatuur", indicators)])
 
     // Set Boomkroonbedekking to AHN4
     const store = getIndicatorStore("Boomkroonbedekking")

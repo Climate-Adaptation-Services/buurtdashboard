@@ -139,9 +139,18 @@ handvol panden is geen betrouwbaar buurtcijfer. Het gaat om 526 buurten.
 - Effect bij invoering: 435 buurten verloren hun waarde; Nederland-mediaan 2,55 -> 2,6%.
 
 ### Internationalization
-- Dutch config is single source of truth
-- English translations applied client-side from `src/lib/i18n/indicator-translations.json`
+- **Engelse indicatorteksten staan in het Config Portal**, naast de Nederlandse: velden
+  `title_en`, `subtitel_en`, `plot_titel_en`, `tekst_vraagteken_en`, `domein_en`. De
+  config-CSV levert ze als `Titel EN`, `Subtitel EN`, enz.; `setupIndicators.js` leest ze.
+  Leeg = de Nederlandse tekst. Het portal toont "Engels ontbreekt" bij indicatoren zonder
+  Engelse titel. (Tot dec 2026 stond dit in een los JSON-bestand dat uit de pas liep.)
+- `Domein EN` moet evenveel labels hebben als `Domein`, in dezelfde volgorde: klassen
+  worden op positie gekoppeld. Bij een ander aantal valt de app terug op Nederlands
+- UI-teksten (knoppen, meldingen): `src/lib/i18n/nl.js` en `en.js`
 - Components use `dutchTitle` for store keys (language-independent)
+- **Herken een indicator nooit aan zijn titel** (die verschilt per taal en kan in het
+  portal hernoemd worden). Gebruik `isIndicator()` uit `src/lib/utils/indicatorColumns.js`,
+  dat op de eerste kolom kijkt
 
 ## Key Architecture
 
@@ -161,7 +170,7 @@ handvol panden is geen betrouwbaar buurtcijfer. Het gaat om 526 buurten.
 - `src/lib/utils/interactionScope.js` - Beperkt DOM-lookups tot de kaartmodal
 - `src/lib/utils/minimumCountRules.js` - Minimumaantal panden per kolom (hardcoded, niet in het portal)
 - `src/lib/components/MapModal.svelte` - Uitvergrote kaart naast de grafiek
-- `src/lib/i18n/indicator-translations.json` - English translations
+- `src/lib/utils/indicatorColumns.js` - Speciale gevallen per indicator, op kolom (niet op titel)
 - `scripts/precalculate-nederland.js` - Nederland aggregates + ahnOptions
 - `generated/` - Uitvoer van de scripts, gitignored; hoort in de bucket, niet in static/
 

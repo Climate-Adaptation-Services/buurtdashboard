@@ -1,5 +1,4 @@
 import { alleIndicatoren } from "$lib/stores"
-import indicatorTranslations from "$lib/i18n/indicator-translations.json"
 
 // Category translations for English
 const categoryTranslations = {
@@ -32,17 +31,26 @@ function addIndicatorCategory(indicatorsList, indicators, isEnglish = false) {
     : indicators[0].Categorie
   indicatorsList.push({ title: { 'label': categoryLabel, 'disabled': true } })
 
+  // Engelse teksten staan in het Config Portal, in kolommen met " EN" achter de
+  // Nederlandse kolomnaam. Leeg = de Nederlandse tekst tonen.
+  /** @param {Record<string, string>} indicator @param {string} column */
+  const english = (indicator, column) => (isEnglish && indicator[`${column} EN`]?.trim()) || null
+
   indicators.forEach(indicator => {
     // Skip indicators with empty title
     if (!indicator.Titel || indicator.Titel === '') return;
 
-    // Get English translation if available
-    const translation = isEnglish ? indicatorTranslations.translations[indicator.Titel] : null
-
     // Get domain labels and table items
     const dutchDomein = indicator.Domein ? indicator.Domein.split(',').map(d => d.trim()) : []
-    const englishDomein = translation?.domain ? translation.domain.split(',').map(d => d.trim()) : null
-    const domeinLabels = (isEnglish && englishDomein) ? englishDomein : dutchDomein
+    const englishDomeinText = english(indicator, 'Domein')
+    const englishDomein = englishDomeinText ? englishDomeinText.split(',').map(d => d.trim()) : null
+    // Klassen worden op volgorde gekoppeld; bij een ander aantal liever Nederlands
+    // dan verschoven kleuren of weggevallen klassen.
+    const englishDomeinFits = englishDomein && englishDomein.length === dutchDomein.length
+    if (englishDomein && !englishDomeinFits) {
+      console.warn(`Engels domein van "${indicator.Titel}" heeft ${englishDomein.length} labels, Nederlands ${dutchDomein.length}; Nederlandse labels gebruikt`)
+    }
+    const domeinLabels = englishDomeinFits ? englishDomein : dutchDomein
     const tabelItems = indicator.Indicatornaamtabel ? indicator.Indicatornaamtabel.split(',').map(item => item.trim()) : []
 
     // Check if any tabel item is '_REST_' (remainder class for filling to 100%)
@@ -77,11 +85,11 @@ function addIndicatorCategory(indicatorsList, indicators, isEnglish = false) {
       }
     }
 
-    // Apply translations for English, fallback to Dutch
-    const title = (isEnglish && translation?.title) ? translation.title : indicator.Titel
-    const subtitle = (isEnglish && translation?.subtitle) ? translation.subtitle : indicator.Subtitel
-    const description = (isEnglish && translation?.description) ? translation.description : indicator['Tekst vraagteken']
-    const plottitle = (isEnglish && translation?.plottitle) ? translation.plottitle : indicator['Plottitel (enkel bij kwantitatief)']
+    // Engels uit het portal, anders Nederlands
+    const title = english(indicator, 'Titel') || indicator.Titel
+    const subtitle = english(indicator, 'Subtitel') || indicator.Subtitel
+    const description = english(indicator, 'Tekst vraagteken') || indicator['Tekst vraagteken']
+    const plottitle = english(indicator, 'Plottitel') || indicator['Plottitel (enkel bij kwantitatief)']
     const category = isEnglish
       ? (categoryTranslations[indicator.Categorie] || indicator.Categorie)
       : indicator.Categorie
