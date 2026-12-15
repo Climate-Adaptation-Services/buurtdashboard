@@ -109,6 +109,9 @@ function addIndicatorCategory(indicatorsList, indicators, isEnglish = false) {
         range: indicatorColors
       },
       classes: classes,
+      // Getoond label -> Nederlands label. nederland-aggregates.json gebruikt de
+      // Nederlandse klassenamen als sleutel; in het Engels matcht het label niet.
+      dutchClassNames: Object.fromEntries(domeinLabels.map((/** @type {string} */ label, /** @type {number} */ i) => [label, dutchDomein[i]])),
       numerical: (indicator['kwantitatief / categoraal / geaggregeerd'] === 'kwantitatief') ? true : false,
       link: indicator['Link kaartverhaal'],
       aggregatedIndicator: (indicator['kwantitatief / categoraal / geaggregeerd'] === 'geaggregeerd') ? true : false,

@@ -146,6 +146,9 @@ handvol panden is geen betrouwbaar buurtcijfer. Het gaat om 526 buurten.
   Engelse titel. (Tot dec 2026 stond dit in een los JSON-bestand dat uit de pas liep.)
 - `Domein EN` moet evenveel labels hebben als `Domein`, in dezelfde volgorde: klassen
   worden op positie gekoppeld. Bij een ander aantal valt de app terug op Nederlands
+- `nederland-aggregates.json` gebruikt de **Nederlandse klassenamen** als sleutel.
+  `indicator.dutchClassNames` (getoond label -> Nederlands label) vertaalt ze in
+  `BarPlot.svelte`. Zonder die vertaling blijft een staafgrafiek in het Engels leeg
 - UI-teksten (knoppen, meldingen): `src/lib/i18n/nl.js` en `en.js`
 - Components use `dutchTitle` for store keys (language-independent)
 - **Herken een indicator nooit aan zijn titel** (die verschilt per taal en kan in het

@@ -56,6 +56,7 @@
     return formatDutchNumber(percentageValue, 1)
   }
 
+  /** @type {Record<string, any> | null} */
   let nederlandValues = null
   $: {
     // Force reactivity by reading the effective selections
@@ -90,6 +91,20 @@
           }
         }
       }
+    }
+
+    // De voorberekende waarden staan onder de Nederlandse klassenaam ("Zeer laag").
+    // Zet ze om naar de getoonde labels ("Very low"). Zonder dit herkent de grafiek
+    // in het Engels geen enkele klasse en blijft hij leeg, of krijgt een balk NaN.
+    if (nederlandValues && indicator.dutchClassNames) {
+      const source = nederlandValues;
+      /** @type {Record<string, any>} */
+      const translated = { group: 'Nederland' };
+      Object.keys(indicator.classes).forEach(label => {
+        const dutchLabel = indicator.dutchClassNames[label] ?? label;
+        if (dutchLabel in source) translated[label] = source[dutchLabel];
+      });
+      nederlandValues = translated;
     }
 
     // Geen terugval meer op allNeighbourhoodsJSONData: die bevat sinds de
