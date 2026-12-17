@@ -31,7 +31,7 @@ jobs:
     
     - uses: actions/setup-node@v4
       with:
-        node-version: '18'
+        node-version: '22'
         cache: 'npm'
     
     - name: Install dependencies
@@ -44,9 +44,9 @@ jobs:
       id: set-url
       run: |
         if [ "${{ github.event.inputs.environment }}" = "production" ]; then
-          TEST_URL="https://buurtdashboard.vercel.app"
+          TEST_URL="https://buurtdashboard.cas-platform.com"
         else
-          TEST_URL="https://buurtdashboard-dev.vercel.app"
+          TEST_URL="https://buurtdashboard-dev.cas-platform.com"
         fi
         echo "Testing environment: ${{ github.event.inputs.environment }}"
         echo "Test URL: $TEST_URL"
@@ -54,15 +54,18 @@ jobs:
     
     - name: Run Playwright tests
       run: |
+        # Zelfde tests als de automatische run (playwright.config.js). De oude
+        # improved-basic- en functional-workflow-tests openden de Dordrecht-config,
+        # die niet meer in het Config Portal staat.
         case "${{ github.event.inputs.test_suite }}" in
           "basic")
-            npx playwright test tests/improved-basic-tests.spec.js --reporter=github
+            npx playwright test tests/smoke.spec.js --reporter=github
             ;;
-          "functional") 
-            npx playwright test tests/functional-workflow.spec.js --reporter=github
+          "functional")
+            npx playwright test tests/integration.spec.js --reporter=github
             ;;
           *)
-            npx playwright test tests/improved-basic-tests.spec.js tests/functional-workflow.spec.js --reporter=github
+            npx playwright test --reporter=github
             ;;
         esac
       env:

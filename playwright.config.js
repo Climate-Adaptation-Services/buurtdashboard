@@ -11,8 +11,12 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
 	testDir: './tests',
-	/* Run core test suites */
-	testMatch: ['**/smoke.spec.js', '**/integration.spec.js', '**/surface-area-weighting.spec.js'],
+	/* Run core test suites.
+	 * surface-area-weighting.spec.js staat er tijdelijk niet bij: die test de
+	 * BEB-dropdown van de Dordrecht-config, die niet meer in het Config Portal
+	 * staat, met selectors (.custom-multiselect, select.beb-dropdown) die niet
+	 * meer bestaan. Herschrijven naar de standaardconfig voordat hij terugkomt. */
+	testMatch: ['**/smoke.spec.js', '**/integration.spec.js'],
 	/* Maximum time one test can run for. Increased to 120s for data-heavy tests */
 	timeout: 120 * 1000,
 	expect: {

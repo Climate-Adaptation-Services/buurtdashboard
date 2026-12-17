@@ -5,79 +5,56 @@ on:
 
 jobs:
   run-e2es:
-    if: github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success'
+    if: github.event.deployment_status.state == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL_ORG }}
+      # Elke push maakt twee deployments (Preview = dev, Production = main);
+      # de omgeving staat in elk Slack-bericht zodat je ze uit elkaar houdt.
+      DEPLOY_ENV: ${{ github.event.deployment.environment }}
+      TEST_URL: ${{ github.event.deployment_status.environment_url || 'https://buurtdashboard-dev.cas-platform.com' }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      # Notify Slack that tests have started
       - name: Notify Slack that tests have started
         run: |
-          curl -X POST -H 'Content-type: application/json' \
-          --data '{
-            "blocks": [
-              {
-                "type": "section",
-                "block_id": "section-1",
-                "text": {
-                  "type": "mrkdwn",
-                  "text": ":bell: *Buurtdashboard Tests Started* :bell:"
-                }
-              }
-            ]
-          }' ${{ secrets.SLACK_WEBHOOK_URL_ORG }}
+          jq -n --arg text ":bell: *Buurtdashboard Tests Started* ($DEPLOY_ENV)" '{text: $text}' \
+            | curl -sS -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL"
 
       - uses: actions/checkout@v4
-      
+
+      # Playwright 1.62 stopt direct op Node < 20 ("requires Node.js 20 or higher").
+      # Met Node 18 faalde daardoor elke run sinds 24 aug 2026 al bij het installeren.
       - uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22'
           cache: 'npm'
-      
+
       - name: Install dependencies
         run: npm ci
-      
+
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ hashFiles('package-lock.json') }}
-      
+
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
-      - name: Set test URL
-        id: set-url
-        run: |
-          DEPLOY_URL="${{ github.event.deployment_status.environment_url }}"
-          echo "Deployment URL: $DEPLOY_URL"
-          
-          # Default to dev if no specific URL provided
-          if [ -z "$DEPLOY_URL" ] || [ "$DEPLOY_URL" = "null" ]; then
-            DEPLOY_URL="https://buurtdashboard-dev.vercel.app"
-            echo "Using fallback URL: $DEPLOY_URL"
-          fi
-          
-          echo "test_url=$DEPLOY_URL" >> $GITHUB_OUTPUT
-          
+
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
       - name: Run Playwright tests
-        id: test
         run: |
-          echo "Running Playwright tests..."
-          echo "Testing URL: ${{ steps.set-url.outputs.test_url }}"
+          echo "Testing URL: $TEST_URL"
           npx playwright test --reporter=github
         env:
-          BASE_URL: ${{ steps.set-url.outputs.test_url }}
+          BASE_URL: ${{ env.TEST_URL }}
           CI: true
-
-      - name: Capture Test Result (Failure or Success)
-        id: result
-        run: |
-          if [ $? -ne 0 ]; then
-            echo "::set-output name=test-status::failure"
-          else
-            echo "::set-output name=test-status::success"
-          fi
 
       - name: Upload Playwright Report
         uses: actions/upload-artifact@v4
@@ -87,70 +64,18 @@ jobs:
           path: playwright-report/
           retention-days: 30
 
-      # Send Slack Notification on Success
-      - name: Send Slack Notification on Success
-        if: steps.result.outputs.test-status == 'success'  # Send notification only if tests pass
+      # Altijd een eindbericht, ook als een eerdere stap faalt. Voorheen werden
+      # de Passed/Failed-stappen overgeslagen zodra er iets misging, en las
+      # "Capture Test Result" $? van een nieuwe shell (altijd 0).
+      - name: Notify Slack of the result
+        if: always()
         env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL_ORG }}  # Use GitHub secret for the Webhook URL
+          JOB_STATUS: ${{ job.status }}
         run: |
-          curl -X POST -H 'Content-type: application/json' \
-          --data '{
-            "blocks": [
-              {
-                "type": "section",
-                "block_id": "section-1",
-                "text": {
-                  "type": "mrkdwn",
-                  "text": ":tada: *Buurtdashboard Tests Passed* :tada:"
-                }
-              }
-            ]
-          }' ${{ secrets.SLACK_WEBHOOK_URL_ORG }}
-
-      # Send Slack Notification on Failure
-      - name: Send Slack Notification on Failure
-        if: steps.result.outputs.test-status == 'failure'  # Send failure notification if tests failed
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL_ORG }}  # Use GitHub secret for the Webhook URL
-        run: |
-          curl -X POST -H 'Content-type: application/json' \
-          --data '{
-            "blocks": [
-              {
-                "type": "section",
-                "block_id": "section-1",
-                "text": {
-                  "type": "mrkdwn",
-                  "text": ":x: *Buurtdashboard Tests Failed* :x:"
-                }
-              }
-            ]
-          }' ${{ secrets.SLACK_WEBHOOK_URL_ORG }}
-
-      # Send Slack Notification on Timeout (Job Cancelled)
-      - name: Send Slack Notification on Timeout (Cancelled)
-        if: ${{ cancelled() }}  # Triggered if the job was cancelled due to timeout
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL_ORG }}  # Use GitHub secret for the Webhook URL
-        run: |
-          curl -X POST -H 'Content-type: application/json' \
-          --data '{
-            "blocks": [
-              {
-                "type": "section",
-                "block_id": "section-1",
-                "text": {
-                  "type": "mrkdwn",
-                  "text": ":x: *Buurtdashboard Tests Timed Out* :x:"
-                }
-              },
-              {
-                "type": "section",
-                "block_id": "section-2",
-                "text": {
-                  "type": "mrkdwn",
-                  "text": "The Playwright tests timed out after 3 minutes."
-                }
-              }
-            ]
-          }' ${{ secrets.SLACK_WEBHOOK_URL_ORG }}
+          case "$JOB_STATUS" in
+            success)   text=":tada: *Buurtdashboard Tests Passed* ($DEPLOY_ENV)" ;;
+            cancelled) text=":x: *Buurtdashboard Tests Cancelled or Timed Out* ($DEPLOY_ENV)" ;;
+            *)         text=":x: *Buurtdashboard Tests Failed* ($DEPLOY_ENV)" ;;
+          esac
+          jq -n --arg text "$text"$'\n'"<$RUN_URL|Bekijk de run> · $TEST_URL" '{text: $text}' \
+            | curl -sS -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL"
